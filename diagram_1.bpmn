@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1u2yslu" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.41.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_05z8us8">
+    <bpmn:participant id="Participant_0j1tpxy" name="test" processRef="Process_1gisi48" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_1gisi48" isExecutable="true" camunda:historyTimeToLive="120">
+    <bpmn:laneSet id="LaneSet_09y4af5">
+      <bpmn:lane id="Lane_0u8b3gh" name="b">
+        <bpmn:flowNodeRef>Event_0rgn065</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_01jb06d</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_06376p9</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>StartEvent_1</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:endEvent id="Event_0rgn065">
+      <bpmn:incoming>Flow_0wyl2ul</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:callActivity id="Activity_01jb06d" name="Habe" calledElement="fahrzeug_bereitstellen_prozess">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_17merzd</bpmn:incoming>
+      <bpmn:outgoing>Flow_0wyl2ul</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:userTask id="Activity_06376p9" name="Servus" camunda:assignee="demo">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="rueck" label="roeck" type="boolean" defaultValue="true">
+            <camunda:properties />
+            <camunda:validation />
+          </camunda:formField>
+        </camunda:formData>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_06qrw7n</bpmn:incoming>
+      <bpmn:outgoing>Flow_17merzd</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_06qrw7n</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0wyl2ul" sourceRef="Activity_01jb06d" targetRef="Event_0rgn065" />
+    <bpmn:sequenceFlow id="Flow_17merzd" sourceRef="Activity_06376p9" targetRef="Activity_01jb06d" />
+    <bpmn:sequenceFlow id="Flow_06qrw7n" sourceRef="StartEvent_1" targetRef="Activity_06376p9" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_05z8us8">
+      <bpmndi:BPMNShape id="Participant_0j1tpxy_di" bpmnElement="Participant_0j1tpxy" isHorizontal="true">
+        <dc:Bounds x="130" y="80" width="960" height="290" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_0u8b3gh_di" bpmnElement="Lane_0u8b3gh" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="930" height="290" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0rgn065_di" bpmnElement="Event_0rgn065">
+        <dc:Bounds x="1032" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1swt36t_di" bpmnElement="Activity_01jb06d">
+        <dc:Bounds x="710" y="190" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0rsg56g_di" bpmnElement="Activity_06376p9">
+        <dc:Bounds x="450" y="140" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="342" y="302" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_06qrw7n_di" bpmnElement="Flow_06qrw7n">
+        <di:waypoint x="343" y="313" />
+        <di:waypoint x="310" y="300" />
+        <di:waypoint x="330" y="280" />
+        <di:waypoint x="360" y="270" />
+        <di:waypoint x="400" y="300" />
+        <di:waypoint x="400" y="330" />
+        <di:waypoint x="380" y="350" />
+        <di:waypoint x="340" y="360" />
+        <di:waypoint x="310" y="330" />
+        <di:waypoint x="280" y="280" />
+        <di:waypoint x="370" y="225" />
+        <di:waypoint x="279" y="210" />
+        <di:waypoint x="279" y="180" />
+        <di:waypoint x="450" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17merzd_di" bpmnElement="Flow_17merzd">
+        <di:waypoint x="520" y="220" />
+        <di:waypoint x="560" y="260" />
+        <di:waypoint x="610" y="260" />
+        <di:waypoint x="650" y="300" />
+        <di:waypoint x="660" y="220" />
+        <di:waypoint x="710" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0wyl2ul_di" bpmnElement="Flow_0wyl2ul">
+        <di:waypoint x="810" y="243" />
+        <di:waypoint x="840" y="250" />
+        <di:waypoint x="860" y="225" />
+        <di:waypoint x="940" y="190" />
+        <di:waypoint x="1040" y="190" />
+        <di:waypoint x="1046" y="213" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
