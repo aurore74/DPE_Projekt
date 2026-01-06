@@ -2,6 +2,12 @@
 # Teile davon aus dem Internet entnommen
 
 services:
+  cibseven:
+    image: cibseven/cibseven:latest
+    container_name: cibseven
+    ports:
+      - "9090:8080"
+
   activemq:
     image: apache/activemq-classic:latest
     container_name: activemq
@@ -19,8 +25,6 @@ services:
       timeout: 4s
       retries: 5
       start_period: 2s
-    networks:
-      - cibseven_network
 
   fahrzeug_bereitstellen_camel:
     build: ./camel
@@ -28,8 +32,6 @@ services:
     depends_on:
       activemq:
         condition: service_healthy
-    networks:
-      - cibseven_network
 
   fahrzeug_bereitstellen_backend_db:
     image: mysql:8.0
@@ -47,8 +49,6 @@ services:
       timeout: 4s
       retries: 5
       start_period: 2s
-    networks:
-      - cibseven_network
 
   fahrzeug_bereitstellen_quarkus:
     build: ./quarkus
@@ -64,9 +64,3 @@ services:
       QUARKUS_DATASOURCE_USERNAME: user
       QUARKUS_DATASOURCE_PASSWORD: password
       QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
-    networks:
-      - cibseven_network
-
-networks:
-  cibseven_network:
-    external: true
