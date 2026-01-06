@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_Probefahrt_ProfStyle_Slim" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.1">
+  <bpmn:message id="Message_ProbefahrtAnfrage" name="Probefahrt-Anfrage" />
+  <bpmn:message id="Message_Terminanfrage" name="Terminanfrage" />
+  <bpmn:message id="Message_Terminvorschlag" name="Terminvorschlag" />
+  <bpmn:message id="Message_TerminBestaetigung" name="Termin bestätigt" />
+  <bpmn:message id="Message_TerminAbsage" name="Termin abgesagt" />
+  <bpmn:message id="Message_Absage" name="Absage" />
+  <bpmn:message id="Message_ProbefahrtAbgeschlossen" name="Probefahrt abgeschlossen" />
+  <bpmn:message id="Message_FeedbackAnfordern" name="Feedback anfordern" />
+  <bpmn:message id="Message_Feedback" name="Feedback" />
+  <bpmn:collaboration id="Collaboration_Probefahrt">
+    <bpmn:participant id="Participant_Application" name="Application" processRef="Process_ProbefahrtOrganisieren" />
+    <bpmn:participant id="Participant_Kunde" name="Kunde" />
+    <bpmn:participant id="Participant_Haendler" name="Händler" />
+    <bpmn:messageFlow id="Flow_1qep9yn" name="Probefahrt-Anfrage" sourceRef="Participant_Kunde" targetRef="StartEvent_ProbefahrtAnfrage" />
+    <bpmn:messageFlow id="Flow_0bp24c8" name="Absage" sourceRef="SendTask_AbsageKunde" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="Flow_1fb7ru9" name="Termin abgesagt" sourceRef="Activity_07zc6ju" targetRef="Participant_Haendler" />
+    <bpmn:messageFlow id="Flow_1ctdh04" name="Termin bestätigt" sourceRef="SendTask_TerminanfrageHaendler" targetRef="Participant_Haendler" />
+    <bpmn:messageFlow id="Flow_1f3kb98" name="probefahrt abgeschlossen" sourceRef="Participant_Haendler" targetRef="IntermediateCatchEvent_ProbefahrtAbgeschlossen" />
+    <bpmn:messageFlow id="Flow_00jqbwi" name="Feedback anfordern" sourceRef="SendTask_FeedbackAnfordern" targetRef="Participant_Kunde" />
+    <bpmn:messageFlow id="Flow_017ija2" name="Termin bestätigt" sourceRef="Participant_Kunde" targetRef="CallActivity_Terminvereinbarung" />
+    <bpmn:messageFlow id="Flow_09i2agw" name="Feedback" sourceRef="Participant_Kunde" targetRef="IntermediateCatchEvent_Feedback" />
+    <bpmn:messageFlow id="Flow_0iwen2c" name="Termin abgesgat" sourceRef="Participant_Kunde" targetRef="CallActivity_Terminvereinbarung" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_ProbefahrtOrganisieren" name="Probefahrt organisieren" isExecutable="true" camunda:historyTimeToLive="30">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Probefahrt" name="Probefahrt organisieren">
+        <bpmn:flowNodeRef>StartEvent_ProbefahrtAnfrage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_FahrzeugVerfuegbar</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_AlternativeGefunden</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_Merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Abbruch_NoFahrzeug</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1xl47nl</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CallActivity_Terminvereinbarung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IntermediateCatchEvent_ProbefahrtAbgeschlossen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Abbruch_Absage</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>IntermediateCatchEvent_Feedback</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Erfolg</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryEsc_Timeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryEsc_TerminAbgesagt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>BoundaryEsc_TerminBestaetigt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ServiceTask_AlternativePruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ServiceTask_ValidateRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_AbsageKunde</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_07zc6ju</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_TerminanfrageHaendler</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_FeedbackAnfordern</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:dataObjectReference id="DataObjectReference_Fahrzeugdaten" name="Fahrzeugdaten" dataObjectRef="DataObject_Fahrzeugdaten" />
+    <bpmn:dataObject id="DataObject_Fahrzeugdaten" name="Fahrzeugdaten" />
+    <bpmn:startEvent id="StartEvent_ProbefahrtAnfrage" name="Probefahrt-Anfrage erhalten">
+      <bpmn:messageEventDefinition messageRef="Message_ProbefahrtAnfrage" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_FahrzeugVerfuegbar" name="Fahrzeug verfügbar?" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_ProbefahrtAnfrage" targetRef="ServiceTask_ValidateRequest" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="ServiceTask_ValidateRequest" targetRef="Gateway_FahrzeugVerfuegbar" />
+    <bpmn:sequenceFlow id="Flow_3" name="Ja" sourceRef="Gateway_FahrzeugVerfuegbar" targetRef="Gateway_Merge">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${fahrzeugVerfuegbar}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" name="Nein" sourceRef="Gateway_FahrzeugVerfuegbar" targetRef="ServiceTask_AlternativePruefen" />
+    <bpmn:sequenceFlow id="Flow_6" name="Ja" sourceRef="Gateway_AlternativeGefunden" targetRef="Gateway_Merge">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${alternativeGefunden}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="ServiceTask_AlternativePruefen" targetRef="Gateway_AlternativeGefunden" />
+    <bpmn:sequenceFlow id="Flow_7" name="Nein" sourceRef="Gateway_AlternativeGefunden" targetRef="SendTask_AbsageKunde" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="SendTask_AbsageKunde" targetRef="EndEvent_Abbruch_NoFahrzeug" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="SendTask_FeedbackAnfordern" targetRef="IntermediateCatchEvent_Feedback" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="IntermediateCatchEvent_ProbefahrtAbgeschlossen" targetRef="SendTask_FeedbackAnfordern" />
+    <bpmn:exclusiveGateway id="Gateway_AlternativeGefunden" name="Alternative gefunden?" />
+    <bpmn:exclusiveGateway id="Gateway_Merge" name="">
+      <bpmn:extensionElements />
+      <bpmn:outgoing>Flow_02755f3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_Abbruch_NoFahrzeug" name="Abbruch" />
+    <bpmn:sequenceFlow id="Flow_02755f3" sourceRef="Gateway_Merge" targetRef="CallActivity_Terminvereinbarung" />
+    <bpmn:sequenceFlow id="Flow_145j6nt" sourceRef="BoundaryEsc_TerminAbgesagt" targetRef="Activity_07zc6ju" />
+    <bpmn:endEvent id="Event_1xl47nl" name="Abbruch (keine Rückmeldung)">
+      <bpmn:incoming>Flow_1iiph4p</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1iiph4p" sourceRef="BoundaryEsc_Timeout" targetRef="Event_1xl47nl" />
+    <bpmn:boundaryEvent id="BoundaryEsc_TerminBestaetigt" name="Termin bestätigt" attachedToRef="CallActivity_Terminvereinbarung">
+      <bpmn:outgoing>Flow_1pcea9c</bpmn:outgoing>
+      <bpmn:escalationEventDefinition id="EscalationEventDefinition_1fdvkav" escalationRef="Escalation_TerminBestaetigt" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BoundaryEsc_TerminAbgesagt" name="Termin abgesagt" attachedToRef="CallActivity_Terminvereinbarung">
+      <bpmn:outgoing>Flow_145j6nt</bpmn:outgoing>
+      <bpmn:escalationEventDefinition id="EscalationEventDefinition_17uifkr" escalationRef="Escalation_TerminAbgesagt" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="BoundaryEsc_Timeout" name="Max. 2 Tage Wartezeit" attachedToRef="CallActivity_Terminvereinbarung">
+      <bpmn:outgoing>Flow_1iiph4p</bpmn:outgoing>
+      <bpmn:escalationEventDefinition id="EscalationEventDefinition_1soprwi" escalationRef="Escalation_Timeout" />
+    </bpmn:boundaryEvent>
+    <bpmn:callActivity id="CallActivity_Terminvereinbarung" name="Terminvereinbarung" calledElement="Process_Terminvereinbarung">
+      <bpmn:incoming>Flow_02755f3</bpmn:incoming>
+    </bpmn:callActivity>
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_ProbefahrtAbgeschlossen" name="Probefahrt abgeschlossen">
+      <bpmn:incoming>Flow_1yttavi</bpmn:incoming>
+      <bpmn:messageEventDefinition messageRef="Message_ProbefahrtAbgeschlossen" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_1yttavi" sourceRef="SendTask_TerminanfrageHaendler" targetRef="IntermediateCatchEvent_ProbefahrtAbgeschlossen" />
+    <bpmn:sequenceFlow id="Flow_1quthuu" sourceRef="Activity_07zc6ju" targetRef="EndEvent_Abbruch_Absage" />
+    <bpmn:endEvent id="EndEvent_Abbruch_Absage" name="Abbruch">
+      <bpmn:incoming>Flow_1quthuu</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_Feedback" name="Feedback erhalten">
+      <bpmn:outgoing>Flow_0pnukix</bpmn:outgoing>
+      <bpmn:messageEventDefinition messageRef="Message_Feedback" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_0pnukix" sourceRef="IntermediateCatchEvent_Feedback" targetRef="EndEvent_Erfolg" />
+    <bpmn:endEvent id="EndEvent_Erfolg" name="Erfolg">
+      <bpmn:incoming>Flow_0pnukix</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1pcea9c" sourceRef="BoundaryEsc_TerminBestaetigt" targetRef="SendTask_TerminanfrageHaendler" />
+    <bpmn:serviceTask id="ServiceTask_AlternativePruefen" name="Alternative Fahrzeuge prüfen">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ServiceTask_ValidateRequest" name="Anfrage validieren (Fahrzeug, Zeitraum)">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_0w0sj1c">
+        <bpmn:targetRef>DataObjectReference_Fahrzeugdaten</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="SendTask_AbsageKunde" name="Absage an Kunde senden">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="Activity_07zc6ju" name="Absage an Händler senden">
+      <bpmn:incoming>Flow_145j6nt</bpmn:incoming>
+      <bpmn:outgoing>Flow_1quthuu</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SendTask_TerminanfrageHaendler" name="Bestätigung an Händler senden">
+      <bpmn:incoming>Flow_1pcea9c</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yttavi</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SendTask_FeedbackAnfordern" name="Feedback anfordern">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:sendTask>
+  </bpmn:process>
+  <bpmn:escalation id="Escalation_Timeout" name="Keine Rückmeldung" escalationCode="TERMIN_TIMEOUT" />
+  <bpmn:escalation id="Escalation_TerminAbgesagt" name="Termin abgesagt" escalationCode="TERMIN_ABGESAGT" />
+  <bpmn:escalation id="Escalation_TerminBestaetigt" name="Termin bestätigt" escalationCode="TERMIN_BESTAETIGT" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Probefahrt">
+      <bpmndi:BPMNShape id="Participant_Application_di" bpmnElement="Participant_Application" isHorizontal="true">
+        <dc:Bounds x="170" y="300" width="2590" height="710" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Probefahrt_di" bpmnElement="Lane_Probefahrt" isHorizontal="true">
+        <dc:Bounds x="200" y="300" width="2560" height="710" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_Fahrzeugdaten_di" bpmnElement="DataObjectReference_Fahrzeugdaten">
+        <dc:Bounds x="370" y="520" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="351" y="570" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_ProbefahrtAnfrage_di" bpmnElement="StartEvent_ProbefahrtAnfrage">
+        <dc:Bounds x="260" y="622" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="238" y="658" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_FahrzeugVerfuegbar_di" bpmnElement="Gateway_FahrzeugVerfuegbar" isMarkerVisible="true">
+        <dc:Bounds x="550" y="615" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="514" y="563" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AlternativeGefunden_di" bpmnElement="Gateway_AlternativeGefunden" isMarkerVisible="true">
+        <dc:Bounds x="729" y="785" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="728" y="845" width="52" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Merge_di" bpmnElement="Gateway_Merge" isMarkerVisible="true">
+        <dc:Bounds x="729" y="520" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Abbruch_NoFahrzeug_di" bpmnElement="EndEvent_Abbruch_NoFahrzeug">
+        <dc:Bounds x="1152" y="792" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1150" y="828" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1xl47nl_di" bpmnElement="Event_1xl47nl">
+        <dc:Bounds x="1192" y="642" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1183" y="686" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1aacdyp" bpmnElement="CallActivity_Terminvereinbarung">
+        <dc:Bounds x="900" y="500" width="220" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_ProbefahrtAbgeschlossen_di" bpmnElement="IntermediateCatchEvent_ProbefahrtAbgeschlossen">
+        <dc:Bounds x="1672" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1653" y="444.5" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Abbruch_Absage_di" bpmnElement="EndEvent_Abbruch_Absage">
+        <dc:Bounds x="1732" y="700" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1730" y="736" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="IntermediateCatchEvent_Feedback_di" bpmnElement="IntermediateCatchEvent_Feedback">
+        <dc:Bounds x="2232" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2265" y="513" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Erfolg_di" bpmnElement="EndEvent_Erfolg">
+        <dc:Bounds x="2422" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2426" y="533" width="29" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0lec2pk_di" bpmnElement="ServiceTask_ValidateRequest">
+        <dc:Bounds x="330" y="600" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0nu5182_di" bpmnElement="ServiceTask_AlternativePruefen">
+        <dc:Bounds x="500" y="770" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_17jpg3t_di" bpmnElement="SendTask_AbsageKunde">
+        <dc:Bounds x="870" y="770" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ujezp4_di" bpmnElement="Activity_07zc6ju">
+        <dc:Bounds x="1340" y="678" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_00ehc2g_di" bpmnElement="SendTask_TerminanfrageHaendler">
+        <dc:Bounds x="1390" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11jj05x_di" bpmnElement="SendTask_FeedbackAnfordern">
+        <dc:Bounds x="1880" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEsc_Timeout_di" bpmnElement="BoundaryEsc_Timeout">
+        <dc:Bounds x="1102" y="562" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1148" y="576" width="60" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEsc_TerminAbgesagt_di" bpmnElement="BoundaryEsc_TerminAbgesagt">
+        <dc:Bounds x="1102" y="522" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1149" y="533" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BoundaryEsc_TerminBestaetigt_di" bpmnElement="BoundaryEsc_TerminBestaetigt">
+        <dc:Bounds x="1102" y="482" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1139" y="483" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="296" y="640" />
+        <di:waypoint x="330" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="430" y="640" />
+        <di:waypoint x="550" y="640" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="575" y="615" />
+        <di:waypoint x="575" y="545" />
+        <di:waypoint x="729" y="545" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="646" y="520" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="575" y="665" />
+        <di:waypoint x="575" y="770" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="580" y="709" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="754" y="785" />
+        <di:waypoint x="754" y="570" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="704" y="628" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="600" y="810" />
+        <di:waypoint x="729" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="779" y="810" />
+        <di:waypoint x="870" y="810" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="831" y="793" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="970" y="810" />
+        <di:waypoint x="1152" y="810" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="1980" y="500" />
+        <di:waypoint x="2232" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="1708" y="500" />
+        <di:waypoint x="1880" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02755f3_di" bpmnElement="Flow_02755f3">
+        <di:waypoint x="779" y="545" />
+        <di:waypoint x="900" y="545" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_145j6nt_di" bpmnElement="Flow_145j6nt">
+        <di:waypoint x="1135" y="550" />
+        <di:waypoint x="1370" y="550" />
+        <di:waypoint x="1370" y="678" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1iiph4p_di" bpmnElement="Flow_1iiph4p">
+        <di:waypoint x="1120" y="598" />
+        <di:waypoint x="1120" y="660" />
+        <di:waypoint x="1192" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yttavi_di" bpmnElement="Flow_1yttavi">
+        <di:waypoint x="1490" y="500" />
+        <di:waypoint x="1672" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1quthuu_di" bpmnElement="Flow_1quthuu">
+        <di:waypoint x="1440" y="718" />
+        <di:waypoint x="1732" y="718" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0pnukix_di" bpmnElement="Flow_0pnukix">
+        <di:waypoint x="2268" y="500" />
+        <di:waypoint x="2422" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1pcea9c_di" bpmnElement="Flow_1pcea9c">
+        <di:waypoint x="1138" y="500" />
+        <di:waypoint x="1400" y="500" />
+        <di:waypoint x="1390" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="2600" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Haendler_di" bpmnElement="Participant_Haendler" isHorizontal="true">
+        <dc:Bounds x="170" y="1240" width="2590" height="100" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1qep9yn_di" bpmnElement="Flow_1qep9yn">
+        <di:waypoint x="278" y="180" />
+        <di:waypoint x="278" y="622" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="222" y="386" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0bp24c8_di" bpmnElement="Flow_0bp24c8">
+        <di:waypoint x="890" y="770" />
+        <di:waypoint x="890" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="851" y="443" width="37" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1fb7ru9_di" bpmnElement="Flow_1fb7ru9">
+        <di:waypoint x="1390" y="758" />
+        <di:waypoint x="1390" y="1240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1389" y="985" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ctdh04_di" bpmnElement="Flow_1ctdh04">
+        <di:waypoint x="1460" y="540" />
+        <di:waypoint x="1460" y="1240" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1436" y="888" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1f3kb98_di" bpmnElement="Flow_1f3kb98">
+        <di:waypoint x="1690" y="1240" />
+        <di:waypoint x="1690" y="518" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1703" y="856" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00jqbwi_di" bpmnElement="Flow_00jqbwi">
+        <di:waypoint x="1930" y="460" />
+        <di:waypoint x="1930" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1945" y="317" width="49" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_017ija2_di" bpmnElement="Flow_017ija2">
+        <di:waypoint x="1010" y="180" />
+        <di:waypoint x="1010" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="986" y="337" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09i2agw_di" bpmnElement="Flow_09i2agw">
+        <di:waypoint x="2250" y="180" />
+        <di:waypoint x="2250" y="482" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2265" y="324" width="49" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0iwen2c_di" bpmnElement="Flow_0iwen2c">
+        <di:waypoint x="1070" y="180" />
+        <di:waypoint x="1070" y="500" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1079" y="353" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0w0sj1c_di" bpmnElement="DataOutputAssociation_0w0sj1c">
+        <di:waypoint x="425" y="600" />
+        <di:waypoint x="388" y="570" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

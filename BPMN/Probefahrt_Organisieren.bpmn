@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1x1cy2p" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.42.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:collaboration id="Collaboration_1g8rjmw">
+    <bpmn:participant id="Participant_1r2vlv0" name="Probefahrt_Organisieren" processRef="Process_04omwv1" />
+    <bpmn:participant id="Participant_1bp6h1o" name="Kunde" />
+    <bpmn:participant id="Participant_0fp3706" name="Application" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_04omwv1" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_ProbefahrtAnfrage" name="Probefahrt-Anfrage erhalten">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1n2qhh0" messageRef="Message_ProbefahrtAnfrage" />
+    </bpmn:startEvent>
+  </bpmn:process>
+  <bpmn:message id="Message_ProbefahrtAnfrage" name="Probefahrt-Anfrage" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1g8rjmw">
+      <bpmndi:BPMNShape id="Participant_1bp6h1o_di" bpmnElement="Participant_1bp6h1o" isHorizontal="true">
+        <dc:Bounds x="1410" y="80" width="1180" height="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_1r2vlv0_di" bpmnElement="Participant_1r2vlv0" isHorizontal="true" isExpanded="true">
+        <dc:Bounds x="160" y="390" width="2450" height="600" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_ProbefahrtAnfrage_di" bpmnElement="StartEvent_ProbefahrtAnfrage">
+        <dc:Bounds x="342" y="642" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="320" y="678" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_0fp3706_di" bpmnElement="Participant_0fp3706" isHorizontal="true">
+        <dc:Bounds x="170" y="80" width="640" height="110" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
