@@ -1,3 +1,6 @@
+// Autor: Lorenz Schreyer (los5649)
+// Art und Weise (Trial And Error) durch KI und Internet
+
 package com.schreyer.camel;
 
 import org.apache.camel.Exchange;

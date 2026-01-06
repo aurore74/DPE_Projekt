@@ -1,4 +1,5 @@
-// KI generierter Code
+// Autor: Lorenz Schreyer (los5649)
+// Teile aus den Vorlesungsfolien entnommen
 
 package com.schreyer.camel;
 
