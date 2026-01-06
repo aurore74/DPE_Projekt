@@ -1,0 +1,72 @@
+# Autor: Lorenz Schreyer (los5649)
+# Teile davon aus dem Internet entnommen
+
+services:
+  activemq:
+    image: apache/activemq-classic:latest
+    container_name: activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    volumes:
+      - ./activemq-config.xml:/opt/apache-activemq/conf/activemq.xml:ro
+    environment:
+      - ACTIVEMQ_ADMIN_USER=admin
+      - ACTIVEMQ_ADMIN_PASSWORD=admin
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -u admin:admin http://localhost:8161/admin/index.jsp || exit 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 2s
+    networks:
+      - cibseven_network
+
+  fahrzeug_bereitstellen_camel:
+    build: ./camel
+    container_name: fahrzeug_bereitstellen_camel
+    depends_on:
+      activemq:
+        condition: service_healthy
+    networks:
+      - cibseven_network
+
+  fahrzeug_bereitstellen_backend_db:
+    image: mysql:8.0
+    container_name: fahrzeug_bereitstellen_backend_db
+    environment:
+      MYSQL_DATABASE: quarkus_db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 2s
+    networks:
+      - cibseven_network
+
+  fahrzeug_bereitstellen_quarkus:
+    build: ./quarkus
+    container_name: fahrzeug_bereitstellen_quarkus
+    ports:
+      - "8080:8080"
+    depends_on:
+      fahrzeug_bereitstellen_backend_db:
+        condition: service_healthy
+    environment:
+      QUARKUS_DATASOURCE_DB_KIND: mysql
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:mysql://fahrzeug_bereitstellen_backend_db:3306/quarkus_db
+      QUARKUS_DATASOURCE_USERNAME: user
+      QUARKUS_DATASOURCE_PASSWORD: password
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
+    networks:
+      - cibseven_network
+
+networks:
+  cibseven_network:
+    external: true
