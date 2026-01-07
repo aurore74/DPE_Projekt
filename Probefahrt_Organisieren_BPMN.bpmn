@@ -47,8 +47,6 @@
         <bpmn:flowNodeRef>SendTask_FeedbackAnfordern</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
-    <bpmn:dataObjectReference id="DataObjectReference_Fahrzeugdaten" name="Fahrzeugdaten" dataObjectRef="DataObject_Fahrzeugdaten" />
-    <bpmn:dataObject id="DataObject_Fahrzeugdaten" name="Fahrzeugdaten" />
     <bpmn:startEvent id="StartEvent_ProbefahrtAnfrage" name="Probefahrt-Anfrage erhalten">
       <bpmn:messageEventDefinition messageRef="Message_ProbefahrtAnfrage" />
     </bpmn:startEvent>
@@ -143,6 +141,8 @@
       <bpmn:incoming>Flow_18</bpmn:incoming>
       <bpmn:outgoing>Flow_19</bpmn:outgoing>
     </bpmn:sendTask>
+    <bpmn:dataObjectReference id="DataObjectReference_Fahrzeugdaten" name="Fahrzeugdaten" dataObjectRef="DataObject_Fahrzeugdaten" />
+    <bpmn:dataObject id="DataObject_Fahrzeugdaten" name="Fahrzeugdaten" />
   </bpmn:process>
   <bpmn:escalation id="Escalation_Timeout" name="Keine Rückmeldung" escalationCode="TERMIN_TIMEOUT" />
   <bpmn:escalation id="Escalation_TerminAbgesagt" name="Termin abgesagt" escalationCode="TERMIN_ABGESAGT" />
@@ -156,12 +156,6 @@
       <bpmndi:BPMNShape id="Lane_Probefahrt_di" bpmnElement="Lane_Probefahrt" isHorizontal="true">
         <dc:Bounds x="200" y="300" width="2560" height="710" />
         <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_Fahrzeugdaten_di" bpmnElement="DataObjectReference_Fahrzeugdaten">
-        <dc:Bounds x="370" y="520" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="351" y="570" width="74" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="StartEvent_ProbefahrtAnfrage_di" bpmnElement="StartEvent_ProbefahrtAnfrage">
         <dc:Bounds x="260" y="622" width="36" height="36" />
@@ -242,6 +236,12 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0kfaocj_di" bpmnElement="SendTask_FeedbackAnfordern">
         <dc:Bounds x="1880" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_Fahrzeugdaten_di" bpmnElement="DataObjectReference_Fahrzeugdaten">
+        <dc:Bounds x="370" y="505" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="373" y="573" width="74" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BoundaryEsc_Timeout_di" bpmnElement="BoundaryEsc_Timeout">
         <dc:Bounds x="1102" y="562" width="36" height="36" />
@@ -348,8 +348,8 @@
         <dc:Bounds x="170" y="1240" width="2590" height="100" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0w0sj1c_di" bpmnElement="DataOutputAssociation_0w0sj1c">
-        <di:waypoint x="380" y="564" />
-        <di:waypoint x="388" y="570" />
+        <di:waypoint x="370" y="600" />
+        <di:waypoint x="388" y="555" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1qep9yn_di" bpmnElement="Flow_1qep9yn">
         <di:waypoint x="278" y="180" />
