@@ -39,12 +39,12 @@
         <bpmn:flowNodeRef>EndEvent_Erfolg</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>BoundaryEsc_Timeout</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>BoundaryEsc_TerminAbgesagt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ServiceTask_AlternativePruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>ServiceTask_ValidateRequest</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SendTask_AbsageKunde</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_07zc6ju</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>SendTask_FeedbackAnfordern</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SendTask_TerminanfrageHaendler</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>ServiceTask_ValidateRequest</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>ServiceTask_AlternativePruefen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SendTask_FeedbackAnfordern</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:dataObjectReference id="DataObjectReference_Fahrzeugdaten" name="Fahrzeugdaten" dataObjectRef="DataObject_Fahrzeugdaten" />
@@ -115,34 +115,34 @@
     <bpmn:endEvent id="EndEvent_Erfolg" name="Erfolg">
       <bpmn:incoming>Flow_0pnukix</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:task id="SendTask_AbsageKunde" name="Absage  senden">
-      <bpmn:incoming>Flow_7</bpmn:incoming>
-      <bpmn:outgoing>Flow_8</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="Activity_07zc6ju" name="Terminabsage senden">
-      <bpmn:incoming>Flow_145j6nt</bpmn:incoming>
-      <bpmn:outgoing>Flow_1quthuu</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="SendTask_FeedbackAnfordern" name="Zufriedenheitsfeedback zur Probefahrt anfordern">
-      <bpmn:incoming>Flow_18</bpmn:incoming>
-      <bpmn:outgoing>Flow_19</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="SendTask_TerminanfrageHaendler" name="Terminbestätigung senden">
-      <bpmn:incoming>Flow_0abl531</bpmn:incoming>
-      <bpmn:outgoing>Flow_1yttavi</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="ServiceTask_ValidateRequest" name="Anfrage validieren (Fahrzeug, Zeitraum)">
+    <bpmn:sequenceFlow id="Flow_0abl531" sourceRef="CallActivity_Terminvereinbarung" targetRef="SendTask_TerminanfrageHaendler" />
+    <bpmn:serviceTask id="ServiceTask_AlternativePruefen" name="Alternative Fahrzeuge prüfen">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="ServiceTask_ValidateRequest" name="Anfrage validieren (Fahrzeug, Zeitraum)">
       <bpmn:incoming>Flow_1</bpmn:incoming>
       <bpmn:outgoing>Flow_2</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_0w0sj1c">
         <bpmn:targetRef>DataObjectReference_Fahrzeugdaten</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
-    </bpmn:task>
-    <bpmn:task id="ServiceTask_AlternativePruefen" name="Alternative Fahrzeuge prüfen">
-      <bpmn:incoming>Flow_4</bpmn:incoming>
-      <bpmn:outgoing>Flow_5</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:sequenceFlow id="Flow_0abl531" sourceRef="CallActivity_Terminvereinbarung" targetRef="SendTask_TerminanfrageHaendler" />
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="SendTask_AbsageKunde" name="Absage  senden">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="Activity_07zc6ju" name="Terminabsage senden">
+      <bpmn:incoming>Flow_145j6nt</bpmn:incoming>
+      <bpmn:outgoing>Flow_1quthuu</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SendTask_TerminanfrageHaendler" name="Terminbestätigung senden">
+      <bpmn:incoming>Flow_0abl531</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yttavi</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SendTask_FeedbackAnfordern" name="Zufriedenheitsfeedback zur Probefahrt anfordern">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:sendTask>
   </bpmn:process>
   <bpmn:escalation id="Escalation_Timeout" name="Keine Rückmeldung" escalationCode="TERMIN_TIMEOUT" />
   <bpmn:escalation id="Escalation_TerminAbgesagt" name="Termin abgesagt" escalationCode="TERMIN_ABGESAGT" />
@@ -225,27 +225,23 @@
           <dc:Bounds x="2426" y="533" width="29" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0lpwihp_di" bpmnElement="SendTask_AbsageKunde">
-        <dc:Bounds x="870" y="770" width="100" height="80" />
-        <bpmndi:BPMNLabel />
+      <bpmndi:BPMNShape id="Activity_03ld7lr_di" bpmnElement="ServiceTask_AlternativePruefen">
+        <dc:Bounds x="500" y="770" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1ucvpdo_di" bpmnElement="Activity_07zc6ju">
-        <dc:Bounds x="1340" y="678" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_05503wc_di" bpmnElement="SendTask_FeedbackAnfordern">
-        <dc:Bounds x="1880" y="460" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0fehcox_di" bpmnElement="SendTask_TerminanfrageHaendler">
-        <dc:Bounds x="1450" y="460" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1g9u887_di" bpmnElement="ServiceTask_ValidateRequest">
+      <bpmndi:BPMNShape id="Activity_0r3574c_di" bpmnElement="ServiceTask_ValidateRequest">
         <dc:Bounds x="330" y="600" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0pffr4j_di" bpmnElement="ServiceTask_AlternativePruefen">
-        <dc:Bounds x="500" y="770" width="100" height="80" />
+      <bpmndi:BPMNShape id="Activity_1mr6uxh_di" bpmnElement="SendTask_AbsageKunde">
+        <dc:Bounds x="870" y="770" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0zg622o_di" bpmnElement="Activity_07zc6ju">
+        <dc:Bounds x="1340" y="678" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0pqv5fb_di" bpmnElement="SendTask_TerminanfrageHaendler">
+        <dc:Bounds x="1450" y="460" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0kfaocj_di" bpmnElement="SendTask_FeedbackAnfordern">
+        <dc:Bounds x="1880" y="460" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="BoundaryEsc_Timeout_di" bpmnElement="BoundaryEsc_Timeout">
         <dc:Bounds x="1102" y="562" width="36" height="36" />
@@ -352,7 +348,7 @@
         <dc:Bounds x="170" y="1240" width="2590" height="100" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0w0sj1c_di" bpmnElement="DataOutputAssociation_0w0sj1c">
-        <di:waypoint x="425" y="600" />
+        <di:waypoint x="380" y="564" />
         <di:waypoint x="388" y="570" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1qep9yn_di" bpmnElement="Flow_1qep9yn">
