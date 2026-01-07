@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0xsxq7p" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.1" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_0xsxq7p" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.1" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
   <bpmn:collaboration id="Collaboration_0kitiyr">
     <bpmn:extensionElements />
     <bpmn:participant id="Participant_1bx7ppq" name="Probefahrt organisieren" processRef="Process_0wo4z20" />
@@ -73,25 +73,8 @@ Experten bezahlen</bpmn:text>
     <bpmn:subProcess id="Activity_0jo8574" name="Autoauswahlprozess">
       <bpmn:incoming>Flow_1ebcakp</bpmn:incoming>
       <bpmn:outgoing>Flow_1go58ia</bpmn:outgoing>
-      <bpmn:subProcess id="Collaboration_0uho3rx" name="Angebote einholen">
-        <bpmn:incoming>Flow_1h4y5sb</bpmn:incoming>
-        <bpmn:outgoing>Flow_03q2boi</bpmn:outgoing>
-      </bpmn:subProcess>
       <bpmn:dataObjectReference id="DataObjectReference_12rqhn8" name="Zusätzliche Kostenpunkte" dataObjectRef="DataObject_131riti" />
       <bpmn:dataObject id="DataObject_131riti" />
-      <bpmn:subProcess id="Activity_1uldrbn" name="Finanzierung &#38; Vertrag aushandeln">
-        <bpmn:incoming>Flow_0n6jkmc</bpmn:incoming>
-        <bpmn:outgoing>Flow_1gzyx1x</bpmn:outgoing>
-        <bpmn:property id="Property_1j2jrs3" name="__targetRef_placeholder" />
-        <bpmn:dataInputAssociation id="DataInputAssociation_12d2wkd">
-          <bpmn:sourceRef>DataObjectReference_12rqhn8</bpmn:sourceRef>
-          <bpmn:targetRef>Property_1j2jrs3</bpmn:targetRef>
-        </bpmn:dataInputAssociation>
-        <bpmn:dataInputAssociation id="DataInputAssociation_09hxn54">
-          <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-          <bpmn:targetRef>Property_1j2jrs3</bpmn:targetRef>
-        </bpmn:dataInputAssociation>
-      </bpmn:subProcess>
       <bpmn:userTask id="Activity_087f9sz" name="Fahrzeug auswählen">
         <bpmn:incoming>Flow_03q2boi</bpmn:incoming>
         <bpmn:outgoing>Flow_1lo3x8c</bpmn:outgoing>
@@ -115,6 +98,28 @@ Experten bezahlen</bpmn:text>
         <bpmn:incoming>Flow_1gzyx1x</bpmn:incoming>
         <bpmn:messageEventDefinition id="MessageEventDefinition_018vg9b" />
       </bpmn:endEvent>
+      <bpmn:callActivity id="Activity_1uldrbn" name="Finanzierung &#38; Vertrag aushandeln" calledElement="Collaboration_FinanzierungVertrag">
+        <bpmn:incoming>Flow_0n6jkmc</bpmn:incoming>
+        <bpmn:outgoing>Flow_1gzyx1x</bpmn:outgoing>
+        <bpmn:property id="Property_0388cyd" name="__targetRef_placeholder" />
+        <bpmn:dataInputAssociation id="DataInputAssociation_12d2wkd">
+          <bpmn:sourceRef>DataObjectReference_12rqhn8</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0388cyd</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+        <bpmn:dataInputAssociation id="DataInputAssociation_09hxn54">
+          <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
+          <bpmn:targetRef>Property_0388cyd</bpmn:targetRef>
+        </bpmn:dataInputAssociation>
+      </bpmn:callActivity>
+      <bpmn:callActivity id="Collaboration_0uho3rx" name="Angebote einholen" calledElement="Collaboration_AngeboteEinholen">
+        <bpmn:extensionElements>
+          <camunda:inputOutput>
+            <camunda:inputParameter name="Fahrzeugtyp"></camunda:inputParameter>
+          </camunda:inputOutput>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_1h4y5sb</bpmn:incoming>
+        <bpmn:outgoing>Flow_03q2boi</bpmn:outgoing>
+      </bpmn:callActivity>
     </bpmn:subProcess>
     <bpmn:sequenceFlow id="Flow_1go58ia" sourceRef="Activity_0jo8574" targetRef="Activity_0hm2x5l" />
     <bpmn:sequenceFlow id="Flow_13ylhsj" sourceRef="Activity_0hm2x5l" targetRef="Event_1kjdyyt" />
@@ -184,16 +189,6 @@ Experten bezahlen</bpmn:text>
         <dc:Bounds x="190" y="195" width="1900" height="495" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_0fjf57r_di" bpmnElement="DataObjectReference_0fjf57r">
-        <dc:Bounds x="1782" y="265" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1763" y="322" width="74" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1mnl9g5_di" bpmnElement="Activity_04we7ft">
-        <dc:Bounds x="580" y="383" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0bd2ga8_di" bpmnElement="Activity_0s7d4e7">
         <dc:Bounds x="750" y="383" width="100" height="80" />
         <bpmndi:BPMNLabel />
@@ -202,7 +197,10 @@ Experten bezahlen</bpmn:text>
         <dc:Bounds x="1030" y="310" width="720" height="300" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0dt5fvn_di" bpmnElement="Collaboration_0uho3rx">
+      <bpmndi:BPMNShape id="Activity_1vmmz6t_di" bpmnElement="Activity_1uldrbn">
+        <dc:Bounds x="1500" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1s44xqh_di" bpmnElement="Collaboration_0uho3rx">
         <dc:Bounds x="1060" y="440" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataObjectReference_12rqhn8_di" bpmnElement="DataObjectReference_12rqhn8">
@@ -210,10 +208,6 @@ Experten bezahlen</bpmn:text>
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1436" y="392" width="68" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1wz0boy_di" bpmnElement="Activity_1uldrbn">
-        <dc:Bounds x="1500" y="440" width="100" height="80" />
-        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1wifuvz_di" bpmnElement="Activity_087f9sz">
         <dc:Bounds x="1190" y="440" width="100" height="80" />
@@ -267,6 +261,16 @@ Experten bezahlen</bpmn:text>
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1979" y="485" width="65" height="14" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_0fjf57r_di" bpmnElement="DataObjectReference_0fjf57r">
+        <dc:Bounds x="1782" y="265" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1763" y="322" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1mnl9g5_di" bpmnElement="Activity_04we7ft">
+        <dc:Bounds x="580" y="383" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1go58ia_di" bpmnElement="Flow_1go58ia">
         <di:waypoint x="1750" y="460" />
@@ -352,6 +356,10 @@ Experten bezahlen</bpmn:text>
         <di:waypoint x="1240" y="440" />
         <di:waypoint x="1240" y="130" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1lx2r7d_di" bpmnElement="Flow_1lx2r7d">
+        <di:waypoint x="630" y="130" />
+        <di:waypoint x="630" y="383" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0g1w93k_di" bpmnElement="Association_0g1w93k">
         <di:waypoint x="840" y="2136" />
         <di:waypoint x="910" y="2130" />
@@ -381,20 +389,10 @@ Experten bezahlen</bpmn:text>
         <di:waypoint x="620" y="2933" />
         <di:waypoint x="720" y="2915" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1lx2r7d_di" bpmnElement="Flow_1lx2r7d">
-        <di:waypoint x="630" y="130" />
-        <di:waypoint x="630" y="383" />
-      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
   <bpmndi:BPMNDiagram id="BPMNDiagram_0gc9oyg">
     <bpmndi:BPMNPlane id="BPMNPlane_1r0ion1" bpmnElement="Activity_0s7d4e7" />
-  </bpmndi:BPMNDiagram>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_0098k6x">
-    <bpmndi:BPMNPlane id="BPMNPlane_0n46324" bpmnElement="Collaboration_0uho3rx" />
-  </bpmndi:BPMNDiagram>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_0fmm4jj">
-    <bpmndi:BPMNPlane id="BPMNPlane_0nz4cyv" bpmnElement="Activity_1uldrbn" />
   </bpmndi:BPMNDiagram>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1mlf8vj">
     <bpmndi:BPMNPlane id="BPMNPlane_1xtn86n" bpmnElement="Activity_0bw5bgp" />
