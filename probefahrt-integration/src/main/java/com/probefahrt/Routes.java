@@ -1,9 +1,9 @@
 package com.probefahrt;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import org.apache.camel.builder.RouteBuilder;
-import org.springframework.stereotype.Component;
 
-@Component
+@ApplicationScoped
 public class Routes extends RouteBuilder {
   @Override
   public void configure() {

@@ -5,3 +5,4 @@ out/
 .classpath
 *.iml
 outbox/
+outbox-json/

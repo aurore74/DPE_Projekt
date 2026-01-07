@@ -15,16 +15,23 @@
     <java.version>17</java.version>
     <maven.compiler.release>${java.version}</maven.compiler.release>
 
-    <!-- Choisis une version Quarkus stable -->
+    <!-- Quarkus -->
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.platform.version>3.15.3</quarkus.platform.version>
+
+    <!-- Camel Quarkus -->
+    <camel.quarkus.version>3.15.0</camel.quarkus.version>
+
+    <!-- Needed by Camel ActiveMQ pooled connection factory -->
+    <pooled.jms.version>3.1.6</pooled.jms.version>
 
     <skipITs>true</skipITs>
   </properties>
 
   <dependencyManagement>
     <dependencies>
+      <!-- Quarkus BOM -->
       <dependency>
         <groupId>${quarkus.platform.group-id}</groupId>
         <artifactId>${quarkus.platform.artifact-id}</artifactId>
@@ -32,11 +39,20 @@
         <type>pom</type>
         <scope>import</scope>
       </dependency>
+
+      <!-- Camel Quarkus BOM -->
+      <dependency>
+        <groupId>org.apache.camel.quarkus</groupId>
+        <artifactId>camel-quarkus-bom</artifactId>
+        <version>${camel.quarkus.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
   <dependencies>
-    <!-- REST (Quarkus 3: "quarkus-rest") -->
+    <!-- REST -->
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-rest</artifactId>
@@ -58,6 +74,49 @@
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-jdbc-mysql</artifactId>
+    </dependency>
+
+    <!-- Camel Quarkus -->
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-core</artifactId>
+    </dependency>
+
+    <!-- ActiveMQ (JMS) -->
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-activemq</artifactId>
+    </dependency>
+
+    <!-- Pooled JMS factory class required by Camel ActiveMQ -->
+    <dependency>
+      <groupId>org.messaginghub</groupId>
+      <artifactId>pooled-jms</artifactId>
+      <version>${pooled.jms.version}</version>
+    </dependency>
+
+    <!-- Utilitaires Camel -->
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-log</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-file</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-timer</artifactId>
+    </dependency>
+
+    <!-- Routing + Transformations -->
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-xpath</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-jackson</artifactId>
     </dependency>
 
     <!-- Tests -->
