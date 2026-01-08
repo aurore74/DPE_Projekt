@@ -90,7 +90,7 @@
         <bpmn:targetRef>DataObjectReference_09p224h</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
-    <bpmn:subProcess id="Activity_0q7w24c">
+    <bpmn:subProcess id="Activity_0q7w24c" name="Institutermittlungsprozess">
       <bpmn:extensionElements>
         <camunda:inputOutput>
           <camunda:inputParameter name="suitable_institutions">${suitable institutions}</camunda:inputParameter>
@@ -254,7 +254,7 @@
     </bpmn:userTask>
     <bpmn:sequenceFlow id="Flow_0i75lzv" sourceRef="Activity_0bfj1uq" targetRef="Activity_11kj1fn" />
     <bpmn:sequenceFlow id="Flow_1dx2rxp" sourceRef="Event_1n09qc2" targetRef="Activity_0bfj1uq" />
-    <bpmn:subProcess id="Activity_11kj1fn">
+    <bpmn:subProcess id="Activity_11kj1fn" name="Kundenzufriedenheitsabfrageprozess">
       <bpmn:extensionElements>
         <camunda:inputOutput>
           <camunda:inputParameter name="contracts">${contracts}</camunda:inputParameter>
@@ -424,6 +424,7 @@
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q7w24c_di" bpmnElement="Activity_0q7w24c" isExpanded="true">
         <dc:Bounds x="760" y="830" width="1130" height="490" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0r0awcq_di" bpmnElement="Event_0r0awcq">
         <dc:Bounds x="792" y="932" width="36" height="36" />
@@ -567,6 +568,7 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Activity_11kj1fn_di" bpmnElement="Activity_11kj1fn" isExpanded="true">
         <dc:Bounds x="2150" y="350" width="800" height="340" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1cehnds_di" bpmnElement="Task_VertragUebermitteln">
         <dc:Bounds x="2250" y="400" width="100" height="80" />
