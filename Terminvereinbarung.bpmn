@@ -36,9 +36,9 @@
         <bpmn:flowNodeRef>IntermediateCatchEvent_Timeout_sub</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>IntermediateCatchEvent_TerminBestaetigung_sub</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>IntermediateCatchEvent_TerminAbsage_sub</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>EndEvent_TerminBestaetigt_sub</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>EndEvent_TerminAbgesagt_sub</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>StartEvent_Terminvereinbarung</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_02czvgl</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SendTask_TerminanfrageHaendler_sub</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>SendTask_TerminvorschlagKunde_sub</bpmn:flowNodeRef>
       </bpmn:lane>
@@ -53,39 +53,40 @@
     <bpmn:sequenceFlow id="TermFlow_4" sourceRef="SendTask_TerminvorschlagKunde_sub" targetRef="Gateway_EventBased_KundeAntwort_sub" />
     <bpmn:sequenceFlow id="TermFlow_5" name="Bestätigung" sourceRef="Gateway_EventBased_KundeAntwort_sub" targetRef="IntermediateCatchEvent_TerminBestaetigung_sub" />
     <bpmn:sequenceFlow id="TermFlow_6" name="Absage" sourceRef="Gateway_EventBased_KundeAntwort_sub" targetRef="IntermediateCatchEvent_TerminAbsage_sub" />
-    <bpmn:sequenceFlow id="TermFlow_7" name="Max. 2 Tage" sourceRef="Gateway_EventBased_KundeAntwort_sub" targetRef="IntermediateCatchEvent_Timeout_sub" />
-    <bpmn:sequenceFlow id="TermFlow_8" sourceRef="IntermediateCatchEvent_TerminBestaetigung_sub" targetRef="EndEvent_TerminBestaetigt_sub" />
+    <bpmn:sequenceFlow id="TermFlow_7" name="keine Rückmeldung" sourceRef="Gateway_EventBased_KundeAntwort_sub" targetRef="IntermediateCatchEvent_Timeout_sub" />
     <bpmn:sequenceFlow id="TermFlow_9" sourceRef="IntermediateCatchEvent_TerminAbsage_sub" targetRef="EndEvent_TerminAbgesagt_sub" />
     <bpmn:sequenceFlow id="TermFlow_10" sourceRef="IntermediateCatchEvent_Timeout_sub" targetRef="EndEvent_Timeout_sub" />
     <bpmn:endEvent id="EndEvent_Timeout_sub" name="Keine Rückmeldung">
       <bpmn:escalationEventDefinition escalationRef="Escalation_Timeout" />
     </bpmn:endEvent>
-    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_Timeout_sub" name="Max. 2 Tage Wartezeit">
+    <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_Timeout_sub" name="&#34;max 2 Tage&#34; Keine Rückmeldung">
       <bpmn:timerEventDefinition>
         <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P2D</bpmn:timeDuration>
       </bpmn:timerEventDefinition>
     </bpmn:intermediateCatchEvent>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_TerminBestaetigung_sub" name="Termin-Bestätigung erhalten">
+      <bpmn:outgoing>Flow_01gvv9e</bpmn:outgoing>
       <bpmn:messageEventDefinition messageRef="Message_TerminBestaetigung" />
     </bpmn:intermediateCatchEvent>
     <bpmn:intermediateCatchEvent id="IntermediateCatchEvent_TerminAbsage_sub" name="Termin-Absage erhalten">
       <bpmn:messageEventDefinition messageRef="Message_TerminAbsage" />
     </bpmn:intermediateCatchEvent>
-    <bpmn:endEvent id="EndEvent_TerminBestaetigt_sub" name="Termin bestätigt">
-      <bpmn:escalationEventDefinition escalationRef="Escalation_TerminBestaetigt" />
-    </bpmn:endEvent>
     <bpmn:endEvent id="EndEvent_TerminAbgesagt_sub" name="Termin abgesagt">
       <bpmn:escalationEventDefinition escalationRef="Escalation_TerminAbgesagt" />
     </bpmn:endEvent>
     <bpmn:startEvent id="StartEvent_Terminvereinbarung" name="Start" />
-    <bpmn:task id="SendTask_TerminanfrageHaendler_sub" name="Terminanfrage an Händler senden">
+    <bpmn:sequenceFlow id="Flow_01gvv9e" sourceRef="IntermediateCatchEvent_TerminBestaetigung_sub" targetRef="Event_02czvgl" />
+    <bpmn:endEvent id="Event_02czvgl" name="Termin bestätigt">
+      <bpmn:incoming>Flow_01gvv9e</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="SendTask_TerminanfrageHaendler_sub" name="Terminanfrage  senden">
       <bpmn:incoming>TermFlow_1</bpmn:incoming>
       <bpmn:outgoing>TermFlow_2</bpmn:outgoing>
-    </bpmn:task>
-    <bpmn:task id="SendTask_TerminvorschlagKunde_sub" name="Terminvorschlag an Kunde senden">
+    </bpmn:sendTask>
+    <bpmn:sendTask id="SendTask_TerminvorschlagKunde_sub" name="Terminvorschlag  senden">
       <bpmn:incoming>TermFlow_3</bpmn:incoming>
       <bpmn:outgoing>TermFlow_4</bpmn:outgoing>
-    </bpmn:task>
+    </bpmn:sendTask>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Terminvereinbarung_Collab">
     <bpmndi:BPMNPlane id="BPMNPlane_Terminvereinbarung_Collab" bpmnElement="Collaboration_Terminvereinbarung">
@@ -118,7 +119,7 @@
       <bpmndi:BPMNShape id="IntermediateCatchEvent_Timeout_sub_di" bpmnElement="IntermediateCatchEvent_Timeout_sub">
         <dc:Bounds x="1122" y="520" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1152" y="558" width="60" height="27" />
+          <dc:Bounds x="1149" y="550" width="68" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="IntermediateCatchEvent_TerminBestaetigung_sub_di" bpmnElement="IntermediateCatchEvent_TerminBestaetigung_sub">
@@ -133,12 +134,6 @@
           <dc:Bounds x="1146" y="630" width="73" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_TerminBestaetigt_sub_di" bpmnElement="EndEvent_TerminBestaetigt_sub">
-        <dc:Bounds x="1392" y="422" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1413" y="473" width="78" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="EndEvent_TerminAbgesagt_sub_di" bpmnElement="EndEvent_TerminAbgesagt_sub">
         <dc:Bounds x="1392" y="592" width="36" height="36" />
         <bpmndi:BPMNLabel>
@@ -151,10 +146,16 @@
           <dc:Bounds x="239" y="558" width="25" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1r2f1lg_di" bpmnElement="SendTask_TerminanfrageHaendler_sub">
+      <bpmndi:BPMNShape id="Event_02czvgl_di" bpmnElement="Event_02czvgl">
+        <dc:Bounds x="1392" y="422" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1421" y="463" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_02kom16_di" bpmnElement="SendTask_TerminanfrageHaendler_sub">
         <dc:Bounds x="300" y="498" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1wgugp3_di" bpmnElement="SendTask_TerminvorschlagKunde_sub">
+      <bpmndi:BPMNShape id="Activity_0w470wu_di" bpmnElement="SendTask_TerminvorschlagKunde_sub">
         <dc:Bounds x="600" y="498" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="TermFlow_1_di" bpmnElement="TermFlow_1">
@@ -193,12 +194,8 @@
         <di:waypoint x="910" y="538" />
         <di:waypoint x="1122" y="538" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1001" y="513" width="60" height="14" />
+          <dc:Bounds x="1006" y="506" width="68" height="27" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="TermFlow_8_di" bpmnElement="TermFlow_8">
-        <di:waypoint x="1158" y="440" />
-        <di:waypoint x="1392" y="440" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="TermFlow_9_di" bpmnElement="TermFlow_9">
         <di:waypoint x="1158" y="610" />
@@ -207,6 +204,10 @@
       <bpmndi:BPMNEdge id="TermFlow_10_di" bpmnElement="TermFlow_10">
         <di:waypoint x="1158" y="538" />
         <di:waypoint x="1392" y="538" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01gvv9e_di" bpmnElement="Flow_01gvv9e">
+        <di:waypoint x="1158" y="440" />
+        <di:waypoint x="1392" y="440" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
         <dc:Bounds x="150" y="100" width="1800" height="100" />
@@ -238,10 +239,12 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0m2cubv_di" bpmnElement="Flow_0m2cubv">
-        <di:waypoint x="1140" y="200" />
-        <di:waypoint x="1140" y="592" />
+        <di:waypoint x="1080" y="200" />
+        <di:waypoint x="1080" y="660" />
+        <di:waypoint x="1140" y="660" />
+        <di:waypoint x="1140" y="628" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1129" y="340" width="82" height="14" />
+          <dc:Bounds x="1069" y="366" width="82" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1ghapvk_di" bpmnElement="Flow_1ghapvk">
