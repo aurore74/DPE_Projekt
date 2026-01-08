@@ -72,7 +72,7 @@
         <bpmn:outgoing>Flow_192dvt0</bpmn:outgoing>
       </bpmn:startEvent>
       <bpmn:sequenceFlow id="Flow_192dvt0" sourceRef="Event_0r0awcq" targetRef="Task_3" />
-      <bpmn:sendTask id="Task_3" name="Anfragen an Händler senden" camunda:delegateExpression="${messagingServiceDelegate.sendMessage(execution, &#34;Inquiry&#34;, vendor.vendorEmail)}">
+      <bpmn:sendTask id="Task_3" name="Anfragen an Händler senden" camunda:delegateExpression="${vendorMessagingServiceDelegate.sendMessage(execution, &#34;Inquiry&#34;, vendor.vendorEmail)}">
         <bpmn:extensionElements />
         <bpmn:incoming>Flow_192dvt0</bpmn:incoming>
         <bpmn:outgoing>Flow_19a0zj3</bpmn:outgoing>
@@ -109,7 +109,7 @@
               <camunda:inputParameter name="url">http://host.docker.internal:8088/api/carVendors/remove?vendorName=${vendorName}</camunda:inputParameter>
               <camunda:inputParameter name="method">PUT</camunda:inputParameter>
             </camunda:inputOutput>
-            <camunda:connectorId>RemoveVendor</camunda:connectorId>
+            <camunda:connectorId>http-connector</camunda:connectorId>
           </camunda:connector>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_01hclge</bpmn:incoming>
@@ -152,7 +152,7 @@
         <bpmn:sourceRef>DataObjectReference_1p58imx</bpmn:sourceRef>
         <bpmn:targetRef>Property_0bdiuw4</bpmn:targetRef>
       </bpmn:dataInputAssociation>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_0l2uc66" messageRef="Message_3hja75u" camunda:delegateExpression="${messagingServiceDelegate.sendMessage(execution, &#34;Angebote&#34;, final_list_of_offers)}">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0l2uc66" messageRef="Message_3hja75u" camunda:delegateExpression="${vendorMessagingServiceDelegate.sendMessage(execution, &#34;Angebote&#34;, final_list_of_offers)}">
         <bpmn:extensionElements />
       </bpmn:messageEventDefinition>
     </bpmn:endEvent>
@@ -221,7 +221,7 @@ execution.setVariable("vendorCount", count)</camunda:script>
     <bpmn:endEvent id="Event_0w1b0it" name="Keine geeigneten Händler gefunden">
       <bpmn:incoming>Flow_1m3oznv</bpmn:incoming>
       <bpmn:incoming>Flow_1pbs7u7</bpmn:incoming>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_1dujaqz" messageRef="Message_3u2hu4e" camunda:delegateExpression="${messagingServiceDelegate.sendAbortMessage(execution)}">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1dujaqz" messageRef="Message_3u2hu4e" camunda:delegateExpression="${vendorMessagingServiceDelegate.sendAbortMessage(execution)}">
         <bpmn:extensionElements />
       </bpmn:messageEventDefinition>
     </bpmn:endEvent>
@@ -272,6 +272,11 @@ execution.setVariable("offerCount", count)</camunda:script>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0u5d1vu</bpmn:incoming>
       <bpmn:outgoing>Flow_0n2tpar</bpmn:outgoing>
+      <bpmn:property id="Property_1lmwyps" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_1oji67p">
+        <bpmn:sourceRef>DataStoreReference_04u63t8</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1lmwyps</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_0stuln3" name="Gibt es Angebote?">
       <bpmn:incoming>Flow_0n2tpar</bpmn:incoming>
@@ -291,11 +296,6 @@ execution.setVariable("offerCount", count)</camunda:script>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1q6rjpc</bpmn:incoming>
       <bpmn:outgoing>Flow_8</bpmn:outgoing>
-      <bpmn:property id="Property_021qz03" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_1oji67p">
-        <bpmn:sourceRef>DataStoreReference_04u63t8</bpmn:sourceRef>
-        <bpmn:targetRef>Property_021qz03</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
   </bpmn:process>
   <bpmn:message id="Message_199resf" name="Angeboteinholungsnachricht" />
@@ -584,8 +584,8 @@ execution.setVariable("offerCount", count)</camunda:script>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_1oji67p_di" bpmnElement="DataInputAssociation_1oji67p">
         <di:waypoint x="1355" y="1240" />
-        <di:waypoint x="1630" y="1240" />
-        <di:waypoint x="1630" y="1120" />
+        <di:waypoint x="1580" y="1240" />
+        <di:waypoint x="1580" y="660" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_1knjcdk_di" bpmnElement="DataOutputAssociation_1knjcdk">
         <di:waypoint x="1950" y="1060" />
