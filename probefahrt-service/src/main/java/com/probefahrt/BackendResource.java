@@ -4,37 +4,34 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.apache.camel.ProducerTemplate;
 
 @Path("/backend")
-@Consumes(MediaType.TEXT_PLAIN)
 @Produces(MediaType.TEXT_PLAIN)
 public class BackendResource {
 
   @Inject
-  ProducerTemplate producer;
+  CamundaClient camunda;
 
-  /**
-   * sendet eine  XML Nachricht  in der queue ActiveMQ: probefahrt.events
-   * 
-   */
   @POST
-  @Path("/send")
-  public Response sendToQueue(String body) {
-    if (body == null || body.isBlank()) {
-      return Response.status(400).entity("Body vide. Envoie un XML.").build();
-    }
+  @Path("/start/{requestId}")
+  @Consumes(MediaType.APPLICATION_JSON)
+  public Response startProcess(@PathParam("requestId") String requestId, StartRequest body) {
 
-    producer.sendBody("activemq:queue:probefahrt.events", body);
-    return Response.ok("OK envoyé dans probefahrt.events").build();
+    Boolean fahrzeugVerfuegbar = body != null ? body.fahrzeugVerfuegbar : null;
+    Boolean alternativeGefunden = body != null ? body.alternativeGefunden : null;
+
+    String result = camunda.startByMessage(requestId, fahrzeugVerfuegbar, alternativeGefunden);
+    return Response.ok(result).build();
   }
 
-  /**
-   * klein ping
-   */
   @GET
   @Path("/ping")
   public String ping() {
     return "backend ok";
+  }
+
+  public static class StartRequest {
+    public Boolean fahrzeugVerfuegbar;
+    public Boolean alternativeGefunden;
   }
 }
