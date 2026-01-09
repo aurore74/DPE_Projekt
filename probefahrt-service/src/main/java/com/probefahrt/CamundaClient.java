@@ -1,56 +1,72 @@
 package com.probefahrt;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 @ApplicationScoped
 public class CamundaClient {
 
-  private final HttpClient http = HttpClient.newHttpClient();
+    private static final String CAMUNDA_URL =
+            "http://localhost:8080/engine-rest/message";
 
-  // Passe ton URL Camunda en dur au début, on externalisera après
-  private static final String ENGINE_REST = "http://localhost:8080/engine-rest";
-  private static final String MESSAGE_NAME = "Probefahrt-Anfrage";
+    /**
+     * Startet einen Prozess über ein Message-Start-Event
+     * Message-Name: Probefahrt-Anfrage
+     */
+    public String startByMessage(String requestId,
+                                 Boolean fahrzeugVerfuegbar,
+                                 Boolean alternativeGefunden) {
 
-  public String startByMessage(String requestId, Boolean fahrzeugVerfuegbar, Boolean alternativeGefunden) {
+        String payload = """
+        {
+          "messageName": "Probefahrt-Anfrage",
+          "businessKey": "%s",
+          "processVariables": {
+            "fahrzeugVerfuegbar": { "value": %s, "type": "Boolean" },
+            "alternativeGefunden": { "value": %s, "type": "Boolean" }
+          }
+        }
+        """.formatted(
+                requestId,
+                fahrzeugVerfuegbar,
+                alternativeGefunden
+        );
 
-    // Wichtige Prozessvariablen setzen, damit die Gateways funktionieren
-    String json =
-        "{"
-            + "\"messageName\":\"" + MESSAGE_NAME + "\","
-            + "\"processVariables\":{"
-            + "\"requestId\":{ \"value\":\"" + escape(requestId) + "\", \"type\":\"String\" },"
-            + "\"fahrzeugVerfuegbar\":{ \"value\":" + (fahrzeugVerfuegbar == null ? "null" : fahrzeugVerfuegbar) + ", \"type\":\"Boolean\" },"
-            + "\"alternativeGefunden\":{ \"value\":" + (alternativeGefunden == null ? "null" : alternativeGefunden) + ", \"type\":\"Boolean\" }"
-            + "}"
-            + "}";
-
-    try {
-      HttpRequest req =
-          HttpRequest.newBuilder()
-              .uri(URI.create(ENGINE_REST + "/message"))
-              .header("Content-Type", "application/json")
-              .POST(HttpRequest.BodyPublishers.ofString(json))
-              .build();
-
-      HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
-
-      // Camunda liefert bei Erfolg oft 204 No Content
-      if (res.statusCode() == 204 || res.statusCode() == 200) {
-        return "OK: Nachricht an Camunda gesendet (" + res.statusCode() + ")";
-      }
-      return "FEHLER: Camunda Status " + res.statusCode() + " -> " + res.body();
-
-    } catch (Exception e) {
-      return "FEHLER: Exception beim Camunda-Aufruf -> " + e.getMessage();
+        return sendMessage(payload);
     }
-  }
 
-  private static String escape(String s) {
-    if (s == null) return "";
-    return s.replace("\\", "\\\\").replace("\"", "\\\"");
-  }
+    /**
+     * Korreliert eine Message über Business Key
+     */
+    public String correlateMessage(String messageName, String businessKey) {
+
+    String payload = """
+    {
+      "messageName": "%s",
+      "businessKey": "%s"
+    }
+    """.formatted(messageName, businessKey);
+
+    return sendMessage(payload);
+}
+
+
+    /**
+     * Gemeinsame REST-Kommunikation mit Camunda
+     */
+    private String sendMessage(String json) {
+
+        Client client = ClientBuilder.newClient();
+
+        Response response = client
+                .target(CAMUNDA_URL)
+                .request(MediaType.APPLICATION_JSON)
+                .post(Entity.json(json));
+
+        return "Camunda Antwort: HTTP " + response.getStatus();
+    }
 }

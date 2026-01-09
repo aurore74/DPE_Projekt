@@ -58,6 +58,12 @@
       <artifactId>quarkus-rest</artifactId>
     </dependency>
 
+       <!-- Client HTTP JAX-RS (pour Camunda REST) -->
+    <dependency>
+        <groupId>io.quarkus</groupId>
+        <artifactId>quarkus-rest-client</artifactId>
+    </dependency>
+
     <!-- JSON -->
     <dependency>
       <groupId>io.quarkus</groupId>
@@ -75,6 +81,20 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-jdbc-mysql</artifactId>
     </dependency>
+<dependencies>
+
+    <!-- REST API classique -->
+    <dependency>
+        <groupId>io.quarkus</groupId>
+        <artifactId>quarkus-resteasy</artifactId>
+    </dependency>
+    <!-- JSON -->
+    <dependency>
+        <groupId>io.quarkus</groupId>
+        <artifactId>quarkus-resteasy-jackson</artifactId>
+    </dependency>
+
+</dependencies>
 
     <!-- Camel Quarkus -->
     <dependency>

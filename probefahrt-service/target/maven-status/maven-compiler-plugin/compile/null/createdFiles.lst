@@ -1,2 +1,6 @@
+com\probefahrt\BackendResource$StartRequest.class
+com\probefahrt\CamundaClient.class
+com\probefahrt\BackendResource.class
+com\probefahrt\CamundaRestApi.class
 org\acme\GreetingResource.class
 com\probefahrt\Routes.class

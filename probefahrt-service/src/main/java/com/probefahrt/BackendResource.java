@@ -7,31 +7,88 @@ import jakarta.ws.rs.core.Response;
 
 @Path("/backend")
 @Produces(MediaType.TEXT_PLAIN)
+@Consumes(MediaType.APPLICATION_JSON)
 public class BackendResource {
 
-  @Inject
-  CamundaClient camunda;
+    @Inject
+    CamundaClient camunda;
 
-  @POST
-  @Path("/start/{requestId}")
-  @Consumes(MediaType.APPLICATION_JSON)
-  public Response startProcess(@PathParam("requestId") String requestId, StartRequest body) {
+    /**
+     * Gesundheitscheck – muss IMMER funktionieren
+     */
+    @GET
+    @Path("/ping")
+    public String ping() {
+        return "backend ok";
+    }
 
-    Boolean fahrzeugVerfuegbar = body != null ? body.fahrzeugVerfuegbar : null;
-    Boolean alternativeGefunden = body != null ? body.alternativeGefunden : null;
+    /**
+     * Startet den Prozess über das Message-Start-Event
+     * Message-Name: Probefahrt-Anfrage
+     */
+    @POST
+    @Path("/start/{requestId}")
+    public Response start(@PathParam("requestId") String requestId,
+                          StartRequest body) {
 
-    String result = camunda.startByMessage(requestId, fahrzeugVerfuegbar, alternativeGefunden);
-    return Response.ok(result).build();
-  }
+        String result = camunda.startByMessage(
+                requestId,
+                body.fahrzeugVerfuegbar,
+                body.alternativeGefunden
+        );
 
-  @GET
-  @Path("/ping")
-  public String ping() {
-    return "backend ok";
-  }
+        return Response.ok(result).build();
+    }
 
-  public static class StartRequest {
-    public Boolean fahrzeugVerfuegbar;
-    public Boolean alternativeGefunden;
-  }
+    /**
+     * Terminvorschlag senden
+     */
+    @POST
+    @Path("/terminvorschlag/{requestId}")
+    public Response terminvorschlag(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("Terminvorschlag", requestId)
+        ).build();
+    }
+
+    /**
+     * Termin bestätigt
+     */
+   @POST
+    @Path("/terminbestaetigt/{requestId}")
+    public Response terminBestaetigt(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("TerminBestaetigt", requestId)
+        ).build();
+    }
+
+    /**
+     * Termin abgesagt
+     */
+    @POST
+    @Path("/terminabgesagt/{requestId}")
+    public Response terminAbgesagt(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("Terminabgesagt", requestId)
+        ).build();
+    }
+
+    /**
+     * Probefahrt abgeschlossen
+     */
+    @POST
+    @Path("/probefahrt-abgeschlossen/{requestId}")
+    public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("ProbefahrtAbgeschlossen", requestId)
+        ).build();
+    }
+
+    /**
+     * DTO für den Start
+     */
+    public static class StartRequest {
+        public Boolean fahrzeugVerfuegbar;
+        public Boolean alternativeGefunden;
+    }
 }
