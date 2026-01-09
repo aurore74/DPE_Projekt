@@ -85,6 +85,15 @@ public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId
     ).build();
 }
 
+@POST
+@Path("/feedback/{requestId}")
+public Response feedback(@PathParam("requestId") String requestId) {
+    return Response.ok(
+        camunda.correlateMessage("Feedback", requestId)
+    ).build();
+}
+
+
 
     /**
      * DTO für den Start
