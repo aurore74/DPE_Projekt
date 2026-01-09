@@ -77,13 +77,14 @@ public Response terminBestaetigt(@PathParam("requestId") String requestId) {
     /**
      * Probefahrt abgeschlossen
      */
-    @POST
-    @Path("/probefahrt-abgeschlossen/{requestId}")
-    public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId) {
-        return Response.ok(
-                camunda.correlateMessage("ProbefahrtAbgeschlossen", requestId)
-        ).build();
-    }
+   @POST
+@Path("/probefahrtabgeschlossen/{requestId}")
+public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId) {
+    return Response.ok(
+        camunda.correlateMessage("Probefahrtabgeschlossen", requestId)
+    ).build();
+}
+
 
     /**
      * DTO für den Start
