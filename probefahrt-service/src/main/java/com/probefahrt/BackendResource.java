@@ -55,12 +55,13 @@ public class BackendResource {
      * Termin bestätigt
      */
    @POST
-    @Path("/terminbestaetigt/{requestId}")
-    public Response terminBestaetigt(@PathParam("requestId") String requestId) {
-        return Response.ok(
-                camunda.correlateMessage("TerminBestaetigt", requestId)
-        ).build();
-    }
+@Path("/terminbestaetigt/{requestId}")
+public Response terminBestaetigt(@PathParam("requestId") String requestId) {
+    return Response.ok(
+        camunda.correlateMessage("Terminbestaetigt", requestId)
+    ).build();
+}
+
 
     /**
      * Termin abgesagt
