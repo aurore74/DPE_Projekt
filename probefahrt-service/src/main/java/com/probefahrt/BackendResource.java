@@ -4,8 +4,10 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.apache.camel.ProducerTemplate;
 
-@Path("/backend")
+
+@Path("/backend/absage")
 @Produces(MediaType.TEXT_PLAIN)
 @Consumes(MediaType.APPLICATION_JSON)
 public class BackendResource {
@@ -94,6 +96,16 @@ public Response feedback(@PathParam("requestId") String requestId) {
 }
 
 
+    @Inject
+    ProducerTemplate producer;
+
+    @POST
+    public Response sendAbsage(String body) {
+
+        producer.sendBody("activemq:queue:probefahrt.absage", body);
+
+        return Response.ok("Absage-Nachricht in JMS Queue gesendet").build();
+    }
 
     /**
      * DTO für den Start
