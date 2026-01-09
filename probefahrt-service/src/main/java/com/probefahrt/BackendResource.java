@@ -1,37 +1,52 @@
 package com.probefahrt;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+
 import org.apache.camel.ProducerTemplate;
 
-
-@Path("/backend/absage")
+/**
+ * Author: Ursule Kouekem
+ * Responsibility:
+ * - Simuliert Backend-System
+ * - Startet / korreliert BPMN-Prozesse
+ * - Sendet Nachrichten an JMS (Camel)
+ */
+@Path("/backend")
+@ApplicationScoped
 @Produces(MediaType.TEXT_PLAIN)
-@Consumes(MediaType.APPLICATION_JSON)
 public class BackendResource {
 
     @Inject
     CamundaClient camunda;
 
-    /**
-     * Gesundheitscheck – muss IMMER funktionieren
-     */
+    @Inject
+    ProducerTemplate producer;
+
+    /* =========================
+       Health / Ping
+       ========================= */
+
     @GET
     @Path("/ping")
     public String ping() {
         return "backend ok";
     }
 
-    /**
-     * Startet den Prozess über das Message-Start-Event
-     * Message-Name: Probefahrt-Anfrage
-     */
+    /* =========================
+       Prozess starten
+       ========================= */
+
     @POST
     @Path("/start/{requestId}")
-    public Response start(@PathParam("requestId") String requestId,
-                          StartRequest body) {
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response start(
+            @PathParam("requestId") String requestId,
+            StartRequest body
+    ) {
 
         String result = camunda.startByMessage(
                 requestId,
@@ -42,9 +57,10 @@ public class BackendResource {
         return Response.ok(result).build();
     }
 
-    /**
-     * Terminvorschlag senden
-     */
+    /* =========================
+       BPMN Message Correlation
+       ========================= */
+
     @POST
     @Path("/terminvorschlag/{requestId}")
     public Response terminvorschlag(@PathParam("requestId") String requestId) {
@@ -53,21 +69,14 @@ public class BackendResource {
         ).build();
     }
 
-    /**
-     * Termin bestätigt
-     */
-   @POST
-@Path("/terminbestaetigt/{requestId}")
-public Response terminBestaetigt(@PathParam("requestId") String requestId) {
-    return Response.ok(
-        camunda.correlateMessage("Terminbestaetigt", requestId)
-    ).build();
-}
+    @POST
+    @Path("/terminbestaetigt/{requestId}")
+    public Response terminBestaetigt(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("Terminbestaetigt", requestId)
+        ).build();
+    }
 
-
-    /**
-     * Termin abgesagt
-     */
     @POST
     @Path("/terminabgesagt/{requestId}")
     public Response terminAbgesagt(@PathParam("requestId") String requestId) {
@@ -76,40 +85,60 @@ public Response terminBestaetigt(@PathParam("requestId") String requestId) {
         ).build();
     }
 
-    /**
-     * Probefahrt abgeschlossen
-     */
-   @POST
-@Path("/probefahrtabgeschlossen/{requestId}")
-public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId) {
-    return Response.ok(
-        camunda.correlateMessage("Probefahrtabgeschlossen", requestId)
-    ).build();
-}
-
-@POST
-@Path("/feedback/{requestId}")
-public Response feedback(@PathParam("requestId") String requestId) {
-    return Response.ok(
-        camunda.correlateMessage("Feedback", requestId)
-    ).build();
-}
-
-
-    @Inject
-    ProducerTemplate producer;
-
     @POST
-    public Response sendAbsage(String body) {
-
-        producer.sendBody("activemq:queue:probefahrt.absage", body);
-
-        return Response.ok("Absage-Nachricht in JMS Queue gesendet").build();
+    @Path("/probefahrtabgeschlossen/{requestId}")
+    public Response probefahrtAbgeschlossen(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("Probefahrtabgeschlossen", requestId)
+        ).build();
     }
 
-    /**
-     * DTO für den Start
-     */
+    @POST
+    @Path("/feedback/{requestId}")
+    public Response feedback(@PathParam("requestId") String requestId) {
+        return Response.ok(
+                camunda.correlateMessage("Feedback", requestId)
+        ).build();
+    }
+
+    /* =========================
+       JMS → Camel
+       ========================= */
+
+    @POST
+    @Path("/absage")
+    @Consumes(MediaType.TEXT_PLAIN)
+    public Response sendAbsage(String body) {
+
+        producer.sendBody(
+                "activemq:queue:probefahrt.absage",
+                body
+        );
+
+        return Response.ok(
+                "Absage-Nachricht in JMS Queue gesendet"
+        ).build();
+    }
+
+    @POST
+    @Path("/terminanfrage")
+    @Consumes(MediaType.APPLICATION_XML)
+    public Response sendTerminanfrage(String xmlBody) {
+
+        producer.sendBody(
+                "activemq:queue:terminanfrage.queue",
+                xmlBody
+        );
+
+        return Response.ok(
+                "Terminanfrage in JMS Queue gesendet"
+        ).build();
+    }
+
+    /* =========================
+       DTO
+       ========================= */
+
     public static class StartRequest {
         public Boolean fahrzeugVerfuegbar;
         public Boolean alternativeGefunden;

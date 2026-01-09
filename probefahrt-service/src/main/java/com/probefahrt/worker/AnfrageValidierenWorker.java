@@ -14,7 +14,7 @@ import jakarta.ws.rs.client.Entity;
 import java.util.Map;
 
 /**
- * Verantwortlich: TON NOM
+ *Responsability:Ursule Kouekem
  * Aufgabe: External Task Worker für "Anfrage validieren"
  */
 @Path("/worker/anfrage-validieren")

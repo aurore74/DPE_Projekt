@@ -4,7 +4,7 @@ import org.apache.camel.builder.RouteBuilder;
 import jakarta.enterprise.context.ApplicationScoped;
 
 /**
- * Verantwortlich: TON NOM
+ * Verantwortlich: Ursule Kouekem
  * Aufgabe: Verarbeitung von Absage-Nachrichten aus JMS
  */
 @ApplicationScoped
