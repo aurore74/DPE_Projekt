@@ -24,16 +24,13 @@ public class ExternalTaskWorkerResource {
             Map<String, Object> payload
     ) {
 
-        //  Simulation der Verarbeitung
-        System.out.println("🔧 External Task empfangen");
+        // Simulation der Verarbeitung
+        System.out.println("External Task empfangen");
         System.out.println("Topic: " + topic);
         System.out.println("Payload: " + payload);
 
-        // Hier würde normalerweise:
-        // - JMS gesendet
-        // - Camel Route getriggert
-        // - REST Call gemacht
-        // - Task via Camunda REST completed werden
+        
+        // Worker verarbeitet nur External Tasks
 
         return Response.ok(
             "External Task '" + topic + "' erfolgreich verarbeitet"

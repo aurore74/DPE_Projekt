@@ -106,21 +106,6 @@ public class BackendResource {
        ========================= */
 
     @POST
-    @Path("/absage")
-    @Consumes(MediaType.TEXT_PLAIN)
-    public Response sendAbsage(String body) {
-
-        producer.sendBody(
-                "activemq:queue:probefahrt.absage",
-                body
-        );
-
-        return Response.ok(
-                "Absage-Nachricht in JMS Queue gesendet"
-        ).build();
-    }
-
-    @POST
     @Path("/terminanfrage")
     @Consumes(MediaType.APPLICATION_XML)
     public Response sendTerminanfrage(String xmlBody) {
@@ -134,6 +119,37 @@ public class BackendResource {
                 "Terminanfrage in JMS Queue gesendet"
         ).build();
     }
+
+    @POST
+    @Path("/terminbestaetigung")
+    @Consumes(MediaType.APPLICATION_XML)
+    public Response sendTerminbestaetigung(String xmlBody) {
+
+        producer.sendBody(
+                "activemq:queue:terminbestaetigung.queue",
+                xmlBody
+        );
+
+        return Response.ok(
+                "Terminbestätigung in JMS Queue gesendet"
+        ).build();
+    }
+
+    @POST
+    @Path("/terminabsage")
+    @Consumes(MediaType.APPLICATION_XML)
+    public Response sendTerminabsage(String xmlBody) {
+
+        producer.sendBody(
+                "activemq:queue:terminabsage.queue",
+                xmlBody
+        );
+
+        return Response.ok(
+                "Terminabsage in JMS Queue gesendet"
+        ).build();
+    }
+
 
     /* =========================
        DTO

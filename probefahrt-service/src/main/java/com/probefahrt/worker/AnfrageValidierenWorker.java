@@ -2,8 +2,10 @@ package com.probefahrt.worker;
 
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.Produces;
+
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -14,7 +16,7 @@ import jakarta.ws.rs.client.Entity;
 import java.util.Map;
 
 /**
- *Responsability:Ursule Kouekem
+ * Responsibility: Ursule Kouekem
  * Aufgabe: External Task Worker für "Anfrage validieren"
  */
 @Path("/worker/anfrage-validieren")
@@ -26,7 +28,9 @@ public class AnfrageValidierenWorker {
         "http://localhost:8080/engine-rest/external-task";
 
     @POST
-    public Response execute() {
+    public Response execute(@QueryParam("available") Boolean available) {
+
+        boolean fahrzeugVerfuegbar = (available != null) ? available : true;
 
         Client client = ClientBuilder.newClient();
 
@@ -60,12 +64,12 @@ public class AnfrageValidierenWorker {
           "workerId": "probefahrt-worker",
           "variables": {
             "fahrzeugVerfuegbar": {
-              "value": true,
+              "value": %s,
               "type": "Boolean"
             }
           }
         }
-        """;
+        """.formatted(fahrzeugVerfuegbar);
 
         client
             .target(CAMUNDA_URL + "/" + taskId + "/complete")
@@ -73,7 +77,8 @@ public class AnfrageValidierenWorker {
             .post(Entity.json(completeBody));
 
         return Response.ok(
-            "External Task 'Anfrage validieren' erfolgreich abgeschlossen"
+            "External Task 'Anfrage validieren' abgeschlossen (fahrzeugVerfuegbar="
+            + fahrzeugVerfuegbar + ")"
         ).build();
     }
 }
