@@ -6,6 +6,7 @@ package com.schreyer.camel;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.http.base.HttpOperationFailedException;
+import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -58,8 +59,8 @@ public class BehoerdeRoute extends RouteBuilder {
             .end()
             .log("Antwort von Behörde bekommen zur Abmeldung: ${body}")
             .process((exchange) -> {
-                Map<String, Object> map = new HashMap<>();
-                map.put("messageName", "Message_fahrzeug_abgemeldet");
+                XmlMapper xmlMapper = new XmlMapper();
+                Map<String, String> map = xmlMapper.readValue("<messageName>Message_fahrzeug_abgemeldet</messageName>", Map.class);
                 exchange.getIn().setBody(map);
             })
 
@@ -69,5 +70,4 @@ public class BehoerdeRoute extends RouteBuilder {
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
             .to("http://cibseven:8080/engine-rest/message");
     }
-
 }
