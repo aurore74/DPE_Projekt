@@ -28,6 +28,26 @@
     <bpmn:dataObjectReference id="DataObjectReference_0r47q29" name="Fahrzeugdaten" dataObjectRef="DataObject_0v0n0g5" />
     <bpmn:dataObject id="DataObject_0v0n0g5" />
     <bpmn:startEvent id="StartEvent_1">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="JavaScript">// KI GENERIERTER INHALT
+
+// 1. Zugriff auf eine bestehende Variable
+var id = execution.getVariable("kundenId") || "GAS";
+
+// 2. Zeitstempel oder Zufallszahl generieren
+var date = new java.text.SimpleDateFormat("yyyyMMdd-HHmm").format(new java.util.Date());
+
+// 3. Den Key zusammenbauen
+var generatedKey = id + "-" + date;
+
+// 4. Den Business Key im Prozess setzen
+execution.setProcessBusinessKey(generatedKey);
+
+// Nicht mehr KI generiert:
+execution.setVariable("business_key", generatedKey)</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
       <bpmn:outgoing>Flow_1f9jv11</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_0brnt2l">
         <bpmn:targetRef>DataObjectReference_0r47q29</bpmn:targetRef>
@@ -479,6 +499,16 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
       <bpmndi:BPMNShape id="Activity_1uskur7_di" bpmnElement="Activity_16ku06u">
         <dc:Bounds x="990" y="1040" width="100" height="80" />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ag75is_di" bpmnElement="Event_0ag75is">
+        <dc:Bounds x="1502" y="1062" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1480" y="1105" width="81" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1wyg7ui" bpmnElement="Activity_03usqiw">
+        <dc:Bounds x="1310" y="1040" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1gnme65_di" bpmnElement="Activity_0otgwai">
         <dc:Bounds x="740" y="1150" width="100" height="80" />
       </bpmndi:BPMNShape>
@@ -486,16 +516,6 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
         <dc:Bounds x="1192" y="1062" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1168" y="1105" width="84" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="BPMNShape_1wyg7ui" bpmnElement="Activity_03usqiw">
-        <dc:Bounds x="1310" y="1040" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0ag75is_di" bpmnElement="Event_0ag75is">
-        <dc:Bounds x="1502" y="1062" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1480" y="1105" width="81" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_16qsm8j_di" bpmnElement="Flow_16qsm8j">
