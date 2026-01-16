@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 public class TerminabsageRoute extends RouteBuilder {
 
     /**
-     * Verantwortlich: <Name Nachname>
+     * Verantwortlich:Ursule Kouekem
      *
      * Zweck:
      * - Liest Terminabsagen (XML) aus ActiveMQ
@@ -41,7 +41,6 @@ public class TerminabsageRoute extends RouteBuilder {
                 + "?fileName=terminabsage-${date:now:yyyyMMddHHmmss}-${header.requestId}.xml")
 
             // Persistenz: DB (zweites System)
-            // Hinweis: SQL wird hier einfach zusammengesetzt (Demo). Sauberer wäre PreparedStatement.
             .setBody(exchange -> {
                 String requestId = exchange.getIn().getHeader("requestId", String.class);
                 String vehicle = exchange.getIn().getHeader("vehicle", String.class);

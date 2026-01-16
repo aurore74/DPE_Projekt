@@ -28,7 +28,7 @@ public class Routes extends RouteBuilder {
         .routeId("fromJms")
         .to("log:probefahrt.events?level=INFO")
 
-        // extraire eventType depuis le XML (type='...')
+        // eventType extrahieren
         .process(exchange -> {
           String body = exchange.getIn().getBody(String.class);
           String type = "UNKNOWN";

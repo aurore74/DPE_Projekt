@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Verantwortlich: <Name Nachname>
+ * Verantwortlich: Ursule Kouekem
  *
  * Kleine DTO-Klasse für /engine-rest/message.
  * Wird genutzt für Message-Start und Message-Correlation.

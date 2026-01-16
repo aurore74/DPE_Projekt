@@ -36,10 +36,10 @@ public class TerminanfrageRoute extends RouteBuilder {
             .log("Terminanfrage empfangen (XML): ${body}")
             .convertBodyTo(String.class)
 
-            // Original-XML sichern (wird später für File/Transformation wieder gebraucht)
+            // Original-XML sichern
             .setHeader("rawXml", body())
 
-            // Felder aus dem XML extrahieren (für das Projekt ausreichend)
+            // Felder aus dem XML extrahieren (für DB + CBR)
             .process(exchange -> {
                 String xml = exchange.getIn().getHeader("rawXml", String.class);
 
@@ -50,7 +50,7 @@ public class TerminanfrageRoute extends RouteBuilder {
             })
 
             // Persistenz #1: DB (zweites System)
-            // Hinweis: Für ein Uni-Projekt ok. In echten Projekten besser PreparedStatements nutzen.
+            
             .process(exchange -> {
                 String requestId = exchange.getIn().getHeader("requestId", String.class);
                 String vehicle   = exchange.getIn().getHeader("vehicle", String.class);
@@ -75,7 +75,7 @@ public class TerminanfrageRoute extends RouteBuilder {
             .setBody(header("rawXml"))
 
             // Content-Based Routing + Persistenz #2: File
-            // Wichtig: Vergleich über simple(), damit {{...}} zuverlässig aufgelöst wird
+            
             .choice()
                 .when(simple("${header.vehicle?.trim()} == '{{probefahrt.cbr.vehicleJson}}'"))
                     .log("Routing nach JSON-System (vehicle=${header.vehicle})")

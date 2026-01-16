@@ -101,8 +101,7 @@ public class BackendResource {
     }
 
     /**
-     * Generischer Endpoint (praktisch, wenn neue Message-Namen dazukommen).
-     *
+     * Allgemeiner Endpunkt für Message Correlation
      * Beispiel:
      * POST /backend/message/Terminvorschlag/R508
      */

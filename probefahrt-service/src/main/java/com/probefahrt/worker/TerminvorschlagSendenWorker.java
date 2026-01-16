@@ -1,8 +1,11 @@
 package com.probefahrt.worker;
 
 import jakarta.ws.rs.*;
-import jakarta.ws.rs.client.*;
-import jakarta.ws.rs.core.*;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -12,7 +15,7 @@ import java.util.Map;
  * Verantwortlich: Ursule Kouekem
  *
  * External Task Worker (Topic: terminvorschlag-senden)
- * - Holt mehrere External Tasks (fetchAndLock)
+ * - Holt mehrere Tasks (fetchAndLock)
  * - Wählt die Task mit passendem businessKey aus
  * - Schließt genau diese Task ab
  */
@@ -22,28 +25,27 @@ import java.util.Map;
 public class TerminvorschlagSendenWorker {
 
     @ConfigProperty(name = "probefahrt.worker.camunda.externalTaskUrl")
-    String camundaUrl;
+    String externalTaskUrl;
 
     @ConfigProperty(name = "probefahrt.worker.id")
     String workerId;
 
     @ConfigProperty(name = "probefahrt.worker.lockDurationMs")
-    long lockDuration;
+    long lockDurationMs;
 
-    @ConfigProperty(name = "probefahrt.worker.maxTasks")
+    @ConfigProperty(name = "probefahrt.worker.maxTasks", defaultValue = "10")
     int maxTasks;
 
     @ConfigProperty(name = "probefahrt.worker.topic.terminvorschlag")
-    String topic;
+    String topicName;
 
     @POST
     @Path("/{businessKey}")
     public Response execute(@PathParam("businessKey") String businessKey) {
 
-        int effectiveMaxTasks = Math.max(maxTasks, 10);
-
         Client client = ClientBuilder.newClient();
         try {
+            // 1) Fetch & Lock
             String fetchBody = """
             {
               "workerId": "%s",
@@ -53,19 +55,20 @@ public class TerminvorschlagSendenWorker {
                 { "topicName": "%s", "lockDuration": %d }
               ]
             }
-            """.formatted(workerId, effectiveMaxTasks, topic, lockDuration);
+            """.formatted(workerId, maxTasks, topicName, lockDurationMs);
 
             Map<String, Object>[] tasks = client
-                .target(camundaUrl + "/fetchAndLock")
-                .request(MediaType.APPLICATION_JSON)
-                .post(Entity.json(fetchBody), Map[].class);
+                    .target(externalTaskUrl + "/fetchAndLock")
+                    .request(MediaType.APPLICATION_JSON)
+                    .post(Entity.json(fetchBody), Map[].class);
 
             if (tasks == null || tasks.length == 0) {
                 return Response.status(Response.Status.NOT_FOUND)
-                    .entity("Keine External Task gefunden (topic=" + topic + ")")
-                    .build();
+                        .entity("Keine External Task gefunden (topic=" + topicName + ")")
+                        .build();
             }
 
+            // 2) Task nach businessKey auswählen
             Map<String, Object> chosen = null;
             for (Map<String, Object> t : tasks) {
                 Object bk = t.get("businessKey");
@@ -77,22 +80,22 @@ public class TerminvorschlagSendenWorker {
 
             if (chosen == null) {
                 return Response.status(Response.Status.NOT_FOUND)
-                    .entity("Tasks gefunden, aber keine mit businessKey=" + businessKey + " (topic=" + topic + ")")
-                    .build();
+                        .entity("Tasks gefunden, aber keine mit businessKey=" + businessKey + " (topic=" + topicName + ")")
+                        .build();
             }
 
             String taskId = (String) chosen.get("id");
 
+            // 3) Complete
             String completeBody = """
             { "workerId": "%s" }
             """.formatted(workerId);
 
-            client
-                .target(camundaUrl + "/" + taskId + "/complete")
-                .request(MediaType.APPLICATION_JSON)
-                .post(Entity.json(completeBody));
+            client.target(externalTaskUrl + "/" + taskId + "/complete")
+                    .request(MediaType.APPLICATION_JSON)
+                    .post(Entity.json(completeBody));
 
-            return Response.ok("External Task abgeschlossen (topic=" + topic + ", businessKey=" + businessKey + ")").build();
+            return Response.ok("Task abgeschlossen (topic=" + topicName + ", businessKey=" + businessKey + ")").build();
 
         } finally {
             client.close();
