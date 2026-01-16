@@ -1,0 +1,95 @@
+services:
+  # =========================
+  # MySQL (Persistenz)
+  # =========================
+  mysql:
+    image: mysql:8.0
+    container_name: probefahrt-mysql
+    environment:
+      MYSQL_DATABASE: probefahrt
+      MYSQL_ROOT_PASSWORD: ""   
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # =========================
+  # ActiveMQ Classic (Messaging/JMS)
+  # =========================
+  activemq:
+    image: apache/activemq-classic:latest
+    container_name: probefahrt-activemq
+    ports:
+      - "61616:61616"  # OpenWire (JMS)
+      - "8161:8161"    # Web Console
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 61616"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # =========================
+  # CIB seven (Process Engine)
+  # =========================
+  cibseven:
+    image: cibseven/cibseven:run-1.0
+    container_name: probefahrt-cibseven
+    ports:
+      - "8080:8080"  # Cockpit/REST
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # =========================
+  # Microservice (Quarkus + Camel)
+  # =========================
+  probefahrt-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: probefahrt-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+      activemq:
+        condition: service_healthy
+      cibseven:
+        condition: service_healthy
+    ports:
+      - "8088:8080"   # Expose Quarkus HTTP port
+    environment:
+      # Quarkus HTTP
+      QUARKUS_HTTP_PORT: "8080"
+
+      # MySQL (in docker, host = "mysql")
+      QUARKUS_DATASOURCE_DB_KIND: "mysql"
+      QUARKUS_DATASOURCE_JDBC_URL: "jdbc:mysql://mysql:3306/probefahrt?useSSL=false&allowPublicKeyRetrieval=true"
+      QUARKUS_DATASOURCE_USERNAME: "root"
+      QUARKUS_DATASOURCE_PASSWORD: ""
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: "update"
+
+      # ActiveMQ (in docker, host = "activemq")
+      CAMEL_COMPONENT_ACTIVEMQ_BROKER_URL: "tcp://activemq:61616"
+      CAMEL_COMPONENT_ACTIVEMQ_USERNAME: "admin"
+      CAMEL_COMPONENT_ACTIVEMQ_PASSWORD: "admin"
+
+      # Outbox
+      PROBEFAHRT_OUTBOX_DIR: "/work/outbox"
+
+      # CIB seven / Camunda REST (in docker, host = "cibseven")
+      CAMUNDA_BASE_URL: "http://cibseven:8080/engine-rest"
+      PROBEFAHRT_WORKER_CAMUNDA_EXTERNALTASKURL: "http://cibseven:8080/engine-rest/external-task"
+    volumes:
+      - ./outbox:/work/outbox
+
+volumes:
+  mysql_data:
