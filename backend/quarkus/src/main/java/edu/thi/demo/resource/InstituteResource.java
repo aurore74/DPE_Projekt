@@ -1,79 +1,100 @@
 package edu.thi.demo.resource;
 
-import java.util.List;
-import edu.thi.demo.model.Contract;
-import edu.thi.demo.model.Institute;
+import com.fasterxml.jackson.databind.JsonNode;
+import edu.thi.demo.model.*;
 import edu.thi.demo.service.ContractService;
 import edu.thi.demo.service.InstituteService;
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.PUT;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+
+import java.util.List;
 
 @Path("/api/institutes")
 public class InstituteResource {
-	
+
     @Inject
     InstituteService instituteService;
-	
+
     @Inject
     ContractService contractService;
-    
+
     @POST
     @Path("/saveContract")
-    @Produces(MediaType.APPLICATION_JSON)
-    public void saveContract(@QueryParam("contract") String contract){
-    	Contract newContract = new Contract();
-    	contractService.saveContract(newContract);
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void saveContract(JsonNode payload) {
+        String borrower = payload.path("borrower").asText("");
+        double interestRate = payload.path("interestRate").asDouble(0.0);
+        String lender = payload.path("lender").asText("");;
+        int loan = payload.path("loan").asInt(0);
+
+        ContractDto contractDto = new ContractDto();
+        contractDto.setBorrower(borrower);
+        contractDto.setLender(lender);
+        contractDto.setInterestRate(interestRate);
+        contractDto.setLoan(loan);
+        contractService.saveContract(contractDto);
     }
-    
+
     @GET
     @Path("/createContractDraft")
     @Produces(MediaType.APPLICATION_JSON)
-    public Contract createContractDraft() {
-    	//TODO create variables for a contract
-    	Contract newContract = new Contract();
-    	return newContract;
+    public ContractDto createContractDraft(@QueryParam("customerName") String customerName,
+                                        @QueryParam("totalCosts") Integer totalCosts) {
+        ContractDto contractDto = new ContractDto();
+        contractDto.setBorrower(customerName);
+        contractDto.setLender("");
+        contractDto.setInterestRate(0);
+        contractDto.setLoan(totalCosts);
+        return contractDto;
     }
-    
-    @GET
+
+    @POST
     @Path("/identify")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Institute> identify(@QueryParam("contractDraft") String contractDraft) {
-    	Contract contract = new Contract();
-    	//TODO add fields of contractDraft
-    	return instituteService.checkSuitableInstitutes(contract);
+    @Consumes(MediaType.APPLICATION_JSON)
+    public List<InstituteDto> identify(JsonNode payload) {
+
+        String borrower = payload.path("borrower").asText("");
+        double interestRate = payload.path("interestRate").asDouble(0.0);
+        String lender = payload.path("lender").asText("");;
+        int loan = payload.path("loan").asInt(0);
+
+        ContractDto contractDto = new ContractDto();
+        contractDto.setBorrower(borrower);
+        contractDto.setLender(lender);
+        contractDto.setInterestRate(interestRate);
+        contractDto.setLoan(loan);
+
+        return instituteService.checkSuitableInstitutes(contractDto);
     }
-    
+
+    @POST
+    @Path("/inquiry")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void doInquiry(InstituteInquiryDto dto) {
+
+        String mailAddress = dto.mailAddress;
+        ContractDto contractDto = dto.contractDto;
+
+        System.out.print("Sent out an E-Mail to the address:" + mailAddress + ".\n The E-Mail references the contract(" + contractDto.toString() + ")"
+                + "for a loan inquiry.");
+    }
+
     @PUT
     @Path("/remove")
     @Consumes(MediaType.APPLICATION_JSON)
-    public void removeInstitute(@QueryParam("instituteId") Long instituteId) {
-    	instituteService.remove(instituteId);
+    public void removeInstitute(@QueryParam("name") String instituteName) {
+        instituteService.remove(instituteName);
     }
-    
-    @GET
-    @Path("/analyseRefusal")
-    @Produces(MediaType.APPLICATION_JSON)
-    public boolean analyseRefusal() {
-    	boolean negotiable = false;
-    	//TODO
-		return negotiable;
-    }
-    
+
     @GET
     @Path("/contracts")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Contract> getContracts() {
-    	return contractService.getAllContracts();
-		
+    public List<ContractDto> getContracts() {
+        return contractService.getAllContracts();
+
     }
-    
-    
+
 
 }

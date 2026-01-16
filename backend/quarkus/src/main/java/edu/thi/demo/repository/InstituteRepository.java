@@ -13,8 +13,9 @@ public class InstituteRepository implements PanacheRepository<Institute> {
         return findAll().list();
 	}
 
-	public void removeInstitute(Long instituteId) {
-		deleteById(instituteId);
+	public void removeInstitute(String instituteName) {
+		Institute toDelete = find("name", instituteName).firstResult();
+		delete(toDelete);
 	}
 	
 }

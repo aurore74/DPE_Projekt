@@ -3,11 +3,11 @@ package edu.thi.demo.model;
 public class RankedOfferDto {
 	
     private int rank;
-    private Offer offer;
+    private OfferDto offerDto;
 
-    public RankedOfferDto(int rank, Offer offer) {
+    public RankedOfferDto(int rank, OfferDto offerDto) {
         this.setRank(rank);
-        this.setOffer(offer);
+        this.setOffer(offerDto);
     }
 
 	public int getRank() {
@@ -18,11 +18,11 @@ public class RankedOfferDto {
 		this.rank = rank;
 	}
 
-	public Offer getOffer() {
-		return offer;
+	public OfferDto getOffer() {
+		return offerDto;
 	}
 
-	public void setOffer(Offer offer) {
-		this.offer = offer;
+	public void setOffer(OfferDto offerDto) {
+		this.offerDto = offerDto;
 	}
 }

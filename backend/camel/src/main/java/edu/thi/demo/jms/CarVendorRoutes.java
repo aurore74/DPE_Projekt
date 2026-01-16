@@ -1,75 +1,138 @@
 package edu.thi.demo.jms;
 
+import org.apache.camel.Exchange;
+import org.apache.camel.LoggingLevel;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.http.base.HttpOperationFailedException;
+import org.apache.camel.model.dataformat.JsonLibrary;
+import org.apache.camel.support.TypeConverterSupport;
+
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
-import org.apache.camel.builder.RouteBuilder;
+public class CarVendorRoutes extends RouteBuilder {
 
-public class CarVendorRoutes  extends RouteBuilder {
     @Override
     public void configure() {
 
-    	//do a inquiry and send out responses
+        //
+
+        // 1) Converters (do NOT create routes here)
+        registerNumberConverter(Integer.class, Integer::valueOf);
+        registerNumberConverter(Long.class, Long::valueOf);
+        registerNumberConverter(Double.class, Double::valueOf);
+
+        // 2) onException MUST be before any from(...)
+        onException(HttpOperationFailedException.class)
+                .onWhen(exchange -> {
+                    HttpOperationFailedException e =
+                            exchange.getProperty(Exchange.EXCEPTION_CAUGHT, HttpOperationFailedException.class);
+                    return e != null && e.getStatusCode() == 400;
+                })
+                .maximumRedeliveries(20)
+                .redeliveryDelay(200L)
+                .useExponentialBackOff()
+                .backOffMultiplier(1.5d)
+                .maximumRedeliveryDelay(5000L)
+                .retryAttemptedLogLevel(LoggingLevel.WARN)
+                .logRetryAttempted(true)
+                .handled(false);
+
+        // do a inquiry and send out responses
         from("jms:queue:vendorInquiry").routeId("vendorInquiry")
-            .convertBodyTo(String.class)
-            .setHeader("CamelHttpMethod", constant("POST"))
-            .setHeader("Content-Type", constant("application/json"))
-            .to("http://quarkus:8088/api/carVendors/inquiry")
+                .unmarshal().json(JsonLibrary.Jackson, Map.class)
+                .process(exchange -> {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> in = exchange.getIn().getBody(Map.class);
 
-             // good offer
-            .choice()
-            	.when(simple("${body[eMail].contains('@suited.goodOffer')}"))
-                .process((exchange) -> {
-                    Map<String, Object> map = new HashMap<>();
-                    map.put("messageName", "Händlerzusagenachricht");
-                 
-                    Map<String, Integer> localVariables = new HashMap<>();
-	                localVariables.put("Costs", 15000);
-	                map.put("processVariablesLocal", localVariables);
-                    exchange.getMessage().setBody(map);
+                    String inquiryId = in.get("inquiryId").toString();
+                    exchange.setProperty("inquiryId", inquiryId);
 
+                    String mailAddress = in.get("mailAddress").toString();
+                    exchange.setProperty("mailAddress", mailAddress);
+
+                    String carType = in.get("carType").toString();
+                    exchange.setProperty("carType", carType);
                 })
 
-            // bad offer
-			.when(simple("${body[eMail].contains('@suited.badOffer')}"))
-				.process((exchange) -> {
-					Map<String, Object> map = new HashMap<>();
-					map.put("messageName", "Händlerzusagenachricht");
+                .setHeader("method", constant("POST"))
+                .setHeader("Content-Type", constant("application/json"))
+                .marshal().json(JsonLibrary.Jackson)
+                .to("http://quarkus:8088/api/carVendors/inquiry")
 
-					Map<String, Integer> localVariables = new HashMap<>();
-					int randomValue = java.util.concurrent.ThreadLocalRandom.current().nextInt(16400, 22001);
-					localVariables.put("Costs", randomValue);
-					map.put("processVariablesLocal", localVariables);
-					exchange.getMessage().setBody(map);
+                // offer
+                .choice()
+                .when(simple("${exchangeProperty.mailAddress} contains '@suited.goodOffer'"))
+                .process(exchange -> {
+                    String inquiryId = (String) exchange.getProperty("inquiryId");
 
-				})
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("messageName", "Händlerzusagenachricht");
+                    map.put("correlationKeys", Map.of(
+                            "inquiryId", Map.of("value", inquiryId, "type", "String")
+                    ));
 
-            // no offer
-            .otherwise()
-	            .process((exchange) -> {
-	                Map<String, Object> map = new HashMap<>();
-	                map.put("messageName", "Händlerabsagenachricht");
-	                exchange.getMessage().setBody(map);
-	            })
-            .end()
+                    Map<String, Object> processVariables = new HashMap<>();
+                    processVariables.put("costs", Map.of(
+                            "value", ThreadLocalRandom.current().nextInt(10000, 20001),
+                            "type", "Integer"
+                    ));
+                    map.put("processVariables", processVariables);
 
-            .marshal().json()
-            .setHeader("CamelHttpMethod", constant("POST"))
-            .setHeader("Content-Type", constant("application/json"))
-            .to("http://cibseven:8080/engine-rest/message");
+                    exchange.getMessage().setBody(map);
+                })
+
+                // no offer
+                .otherwise()
+                .process(exchange -> {
+                    String inquiryId = (String) exchange.getProperty("inquiryId");
+
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("messageName", "Händlerabsagenachricht");
+                    map.put("correlationKeys", Map.of(
+                            "inquiryId", Map.of("value", inquiryId, "type", "String")
+                    ));
+
+                    exchange.getMessage().setBody(map);
+                })
+                .end()
+
+                .marshal().json()
+                .setHeader("method", constant("POST"))
+                .setHeader("Content-Type", constant("application/json"))
+                .to("http://cibseven:8080/engine-rest/message?throwExceptionOnFailure=true");
 
         // send a list of offers
-		from("jms:queue:offerList").routeId("offerList")
-			.convertBodyTo(String.class)
-				.log("The customer was sent a list of offers regarding their request.")
-			.unmarshal().json()   // body becomes Map
-			.split(simple("${body[offers]}"))
-				.log("Offer: ${body}")
-			.end();
+        from("jms:queue:finalOffer").routeId("finalOffer")
+                .convertBodyTo(String.class)
+                .log("The customer was sent the best offer regarding their request.")
+                .unmarshal().json()
+                .log("Offer: ${body}")
+                .end();
 
         // send an abort message
         from("jms:queue:abort").routeId("abort")
-        .convertBodyTo(String.class)
-            .log("${body}");
+                .convertBodyTo(String.class)
+                .log("Error: ${body}");
+    }
+
+
+    private <N extends Number> void registerNumberConverter(Class<N> targetType, Function<String, N> parser) {
+        getContext().getTypeConverterRegistry().addTypeConverter(
+                targetType,
+                String.class,
+                new TypeConverterSupport() {
+                    @Override
+                    public <T> T convertTo(Class<T> type, Exchange exchange, Object value) {
+                        if (value == null) return null;
+                        if (type == targetType) {
+                            return type.cast(parser.apply(value.toString().trim()));
+                        }
+                        return null;
+                    }
+                }
+        );
     }
 }

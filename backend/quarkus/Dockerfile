@@ -11,9 +11,7 @@ RUN mvn -q -e -DskipTests dependency:go-offline
 
 COPY quarkus /workspace/quarkus
 COPY camel /workspace/camel
-RUN mvn -q -e -DskipTests -pl quarkus -am package \
- && echo "==== camel target ====" \
- && ls -la /workspace/camel/target
+RUN mvn -q -e -DskipTests -pl quarkus -am package
 
 # ---------- run stage ----------
 FROM eclipse-temurin:17-jre

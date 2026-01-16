@@ -1,10 +1,4 @@
 services:
-  cibseven:
-    image: cibseven/cibseven:latest
-    container_name: cibseven
-    ports:
-      - "8080:8080"
-
   broker:
     image: apache/activemq-classic:latest
     container_name: broker
@@ -15,6 +9,14 @@ services:
       - "61616:61616"
       - "8161:8161"
 
+  cibseven:
+    image: cibseven/cibseven:latest
+    container_name: cibseven
+    depends_on:
+      - broker
+    ports:
+      - "8080:8080"
+
   camel:
     build:
       context: .
@@ -22,10 +24,6 @@ services:
     depends_on:
       - broker
     container_name: camel
-    environment:
-      BROKER_URL: tcp://broker:61616
-      BROKER_USER: admin
-      BROKER_PASS: admin
 
   db:
     image: mysql:8.0
@@ -49,12 +47,14 @@ services:
     container_name: quarkus
     ports:
       - "8088:8088"
+      - "5005:5005"
     environment:
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
       QUARKUS_DATASOURCE_DB_KIND: mysql
       QUARKUS_DATASOURCE_JDBC_URL: jdbc:mysql://db:3306/thidb
       QUARKUS_DATASOURCE_USERNAME: admin
       QUARKUS_DATASOURCE_PASSWORD: admin
-      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: update
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: drop-and-create
       QUARKUS_ACTIVEMQ_URL: tcp://broker:61616
       QUARKUS_ACTIVEMQ_USERNAME: admin
       QUARKUS_ACTIVEMQ_PASSWORD: admin

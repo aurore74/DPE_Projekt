@@ -9,8 +9,6 @@ import jakarta.persistence.Table;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
 @Entity
-@NamedQuery(name = "CarVendor.findByCarType",
-query = "SELECT c FROM CarVendor c WHERE c.carType LIKE ?1")
 @Table(name = "thi_carVendors")
 @XmlRootElement
 public class CarVendor {
@@ -19,6 +17,7 @@ public class CarVendor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String vendorName;
+	private String mailAddress;
     private String carType;
     
 	public String getVendorName() {
@@ -37,4 +36,11 @@ public class CarVendor {
 		this.carType = carType;
 	}
 
+	public String getMailAddress() {
+		return mailAddress;
+	}
+
+	public void setMailAddress(String mailAddress) {
+		this.mailAddress = mailAddress;
+	}
 }

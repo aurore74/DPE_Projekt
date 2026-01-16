@@ -3,7 +3,9 @@ package edu.thi.demo.service;
 import java.util.List;
 
 import edu.thi.demo.model.Contract;
+import edu.thi.demo.model.ContractDto;
 import edu.thi.demo.model.Institute;
+import edu.thi.demo.model.InstituteDto;
 import edu.thi.demo.repository.InstituteRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -15,14 +17,23 @@ public class InstituteService {
     @Inject
     InstituteRepository instituteRepository;
 
-	public List<Institute> checkSuitableInstitutes(Contract contract) {
-		//TODO adjust request to contract Draft
-		return instituteRepository.findAllInstitutes();
+	public List<InstituteDto> checkSuitableInstitutes(ContractDto contractDto) {
+		List<Institute> institutes = instituteRepository.findAllInstitutes();
+		return institutes == null
+				? List.of()
+				: institutes.stream()
+				.map(i -> {
+					InstituteDto dto = new InstituteDto();
+					dto.setMailAddress(i.getMailAddress());
+					dto.setName(i.getName());
+					return dto;
+				})
+				.toList();
 	}
 
 	@Transactional
-	public void remove(Long instituteId) {
-		instituteRepository.removeInstitute(instituteId);
+	public void remove(String instituteName) {
+		instituteRepository.removeInstitute(instituteName);
 	}
     
     

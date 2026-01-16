@@ -3,6 +3,9 @@ package edu.thi.demo.service;
 import java.util.List;
 
 import edu.thi.demo.model.CarVendor;
+import edu.thi.demo.model.CarVendorDto;
+import edu.thi.demo.model.Institute;
+import edu.thi.demo.model.InstituteDto;
 import edu.thi.demo.repository.CarVendorRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -14,13 +17,24 @@ public class CarVendorService{
     @Inject
     CarVendorRepository carVendorRepository;
 
-    public List<CarVendor> checkAvailability(String carType) {
-        return carVendorRepository.findByCarType(carType);
+    public List<CarVendorDto> checkAvailability(String carType) {
+        List<CarVendor> carVendors = carVendorRepository.findByCarType(carType);
+        return carVendors == null
+                ? List.of()
+                : carVendors.stream()
+                .map(i -> {
+                    CarVendorDto dto = new CarVendorDto();
+                    dto.setVendorName(i.getVendorName());
+                    dto.setMailAddress(i.getMailAddress());
+                    dto.setCarType(i.getCarType());
+                    return dto;
+                })
+                .toList();
     }
 
     @Transactional
-	public void remove(String vendorId, String carType) {
-		carVendorRepository.remove(vendorId, carType);
+	public void remove(String vendorName) {
+		carVendorRepository.remove(vendorName);
 		
 	}
 }

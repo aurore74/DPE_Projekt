@@ -4,6 +4,7 @@ package edu.thi.demo.soap;
 import java.util.List;
 
 import edu.thi.demo.model.CarVendor;
+import edu.thi.demo.model.CarVendorDto;
 import edu.thi.demo.service.CarVendorService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -19,14 +20,14 @@ public class CarVendorSoapService {
 	CarVendorService carVendorService;
 
     @WebMethod
-    public List<CarVendor> checkAvailability(String carType) {
+    public List<CarVendorDto> checkAvailability(String carType) {
         return carVendorService.checkAvailability(carType);
     }
 
     @WebMethod
     @Transactional
-	public void remove(String vendorId, String carType) {
-    	carVendorService.remove(vendorId, carType);
+	public void remove(String vendorName) {
+    	carVendorService.remove(vendorName);
 	}
 
 }
