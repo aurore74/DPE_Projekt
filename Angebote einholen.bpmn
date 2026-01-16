@@ -12,7 +12,7 @@
     <bpmn:messageFlow id="Flow_1i9k89g" name="Auftragsabbruchnachricht" sourceRef="Event_0w1b0it" targetRef="Participant_0eifbaz" />
     <bpmn:messageFlow id="Flow_1844pxd" name="Händlerabsagenachricht" sourceRef="Participant_1jz7bf2" targetRef="Event_1hwg83h" />
     <bpmn:messageFlow id="Flow_001bb0p" name="Händlerzusagenachricht" sourceRef="Participant_1jz7bf2" targetRef="Event_02ndvga" />
-    <bpmn:messageFlow id="Flow_1be7rpo" name="Angebotelistenachricht" sourceRef="Event_0av63ii" targetRef="Participant_0eifbaz" />
+    <bpmn:messageFlow id="Flow_1be7rpo" name="Angebotenachricht" sourceRef="Event_0av63ii" targetRef="Participant_0eifbaz" />
     <bpmn:textAnnotation id="TextAnnotation_07lxpqp">
       <bpmn:text>Für jeden geeigneten Händler</bpmn:text>
     </bpmn:textAnnotation>
@@ -53,13 +53,7 @@
     <bpmn:dataObjectReference id="DataObjectReference_18qvhmm" name="Geeignete Händler" dataObjectRef="DataObject_13w2zmg" />
     <bpmn:dataObject id="DataObject_13w2zmg" />
     <bpmn:subProcess id="Activity_0q7w24c" name="Händlerermittlungsprozess">
-      <bpmn:extensionElements>
-        <camunda:inputOutput>
-          <camunda:inputParameter name="vendorName">${vendor.vendorName}</camunda:inputParameter>
-          <camunda:inputParameter name="vendorEmail">${vendor.vendorEmail}</camunda:inputParameter>
-          <camunda:inputParameter name="vendorId">${vendor.vendorId}</camunda:inputParameter>
-        </camunda:inputOutput>
-      </bpmn:extensionElements>
+      <bpmn:extensionElements />
       <bpmn:incoming>Flow_0uqmoj4</bpmn:incoming>
       <bpmn:outgoing>Flow_0u5d1vu</bpmn:outgoing>
       <bpmn:property id="Property_1hl9994" name="__targetRef_placeholder" />
@@ -67,7 +61,7 @@
         <bpmn:sourceRef>DataObjectReference_18qvhmm</bpmn:sourceRef>
         <bpmn:targetRef>Property_1hl9994</bpmn:targetRef>
       </bpmn:dataInputAssociation>
-      <bpmn:multiInstanceLoopCharacteristics camunda:collection="${vendorList}" camunda:elementVariable="vendor" />
+      <bpmn:multiInstanceLoopCharacteristics isSequential="true" camunda:collection="${carVendorList}" camunda:elementVariable="vendor" />
       <bpmn:startEvent id="Event_0r0awcq" name="Geeignete Händler gefunden">
         <bpmn:outgoing>Flow_192dvt0</bpmn:outgoing>
       </bpmn:startEvent>
@@ -76,16 +70,34 @@
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://activemq:8161/api/message/vendorInquiry?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/vendorInquiry?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
-                <camunda:script scriptFormat="groovy">def eMail = execution.getVariable("vendorEmail")
-def carType= execution.getVariable("carType")
-def json = groovy.json.JsonOutput.toJson([eMail: eMail, carType: carType])</camunda:script>
+                <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
+
+def vendor = execution.getVariable("vendor")
+def mailAddress = vendor.get("mailAddress")
+def carType = execution.getVariable("carType")
+def inquiryId = execution.getVariable("inquiryId")
+
+return JsonOutput.toJson([mailAddress : mailAddress, carType: carType, 
+  inquiryId: inquiryId])</camunda:script>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                </camunda:map>
               </camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
           </camunda:connector>
+          <camunda:executionListener event="start">
+            <camunda:script scriptFormat="groovy">import java.util.UUID
+
+def id = UUID.randomUUID().toString()
+execution.setVariable("inquiryId", id)</camunda:script>
+          </camunda:executionListener>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_192dvt0</bpmn:incoming>
         <bpmn:outgoing>Flow_19a0zj3</bpmn:outgoing>
@@ -97,21 +109,21 @@ def json = groovy.json.JsonOutput.toJson([eMail: eMail, carType: carType])</camu
         </bpmn:timerEventDefinition>
       </bpmn:boundaryEvent>
       <bpmn:sequenceFlow id="Flow_19a0zj3" sourceRef="Task_3" targetRef="Gateway_0581kik" />
-      <bpmn:eventBasedGateway id="Gateway_0581kik">
+      <bpmn:eventBasedGateway id="Gateway_0581kik" camunda:asyncBefore="true">
         <bpmn:incoming>Flow_19a0zj3</bpmn:incoming>
         <bpmn:outgoing>Flow_175d3s8</bpmn:outgoing>
         <bpmn:outgoing>Flow_0t7pql0</bpmn:outgoing>
       </bpmn:eventBasedGateway>
-      <bpmn:intermediateCatchEvent id="Event_1hwg83h" name="Absage erhalten" camunda:asyncBefore="true">
+      <bpmn:intermediateCatchEvent id="Event_1hwg83h" name="Absage erhalten">
         <bpmn:incoming>Flow_175d3s8</bpmn:incoming>
         <bpmn:outgoing>Flow_0porqbl</bpmn:outgoing>
         <bpmn:messageEventDefinition id="MessageEventDefinition_05kxx9y" messageRef="Message_15em9gt" />
       </bpmn:intermediateCatchEvent>
       <bpmn:sequenceFlow id="Flow_175d3s8" sourceRef="Gateway_0581kik" targetRef="Event_1hwg83h" />
-      <bpmn:intermediateCatchEvent id="Event_02ndvga" name="Angebot erhalten" camunda:asyncBefore="true">
+      <bpmn:intermediateCatchEvent id="Event_02ndvga" name="Angebot erhalten">
         <bpmn:extensionElements>
           <camunda:executionListener event="end">
-            <camunda:script scriptFormat="groovy">def costs = execution.getVariableLocal("Costs")</camunda:script>
+            <camunda:script scriptFormat="groovy">def costs = execution.getVariableLocal("costs")</camunda:script>
           </camunda:executionListener>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_0t7pql0</bpmn:incoming>
@@ -120,11 +132,11 @@ def json = groovy.json.JsonOutput.toJson([eMail: eMail, carType: carType])</camu
       </bpmn:intermediateCatchEvent>
       <bpmn:sequenceFlow id="Flow_0t7pql0" sourceRef="Gateway_0581kik" targetRef="Event_02ndvga" />
       <bpmn:sequenceFlow id="Flow_01hclge" sourceRef="Event_14mol81" targetRef="Activity_1oc1jf0" />
-      <bpmn:serviceTask id="Activity_1oc1jf0" name="Händler verwerfen">
+      <bpmn:serviceTask id="Activity_1oc1jf0" name="Händler verwerfen" camunda:asyncBefore="true">
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/remove?vendorId=${vendorId}&amp;carType=${carType}</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/remove?vendorName=${vendor['vendorName']}</camunda:inputParameter>
               <camunda:inputParameter name="method">PUT</camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
@@ -139,11 +151,11 @@ def json = groovy.json.JsonOutput.toJson([eMail: eMail, carType: carType])</camu
       </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_0porqbl" sourceRef="Event_1hwg83h" targetRef="Activity_1oc1jf0" />
       <bpmn:sequenceFlow id="Flow_1496str" sourceRef="Event_02ndvga" targetRef="Activity_1ha19e0" />
-      <bpmn:serviceTask id="Activity_1ha19e0" name="Angebot speichern">
+      <bpmn:serviceTask id="Activity_1ha19e0" name="Angebot speichern" camunda:asyncBefore="true">
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/saveOffer?vendorId=${vendorId}&amp;costs=${costs}</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/saveOffer?vendorName=${vendor['vendorName']}&amp;costs=${costs}</camunda:inputParameter>
               <camunda:inputParameter name="method">PUT</camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
@@ -174,11 +186,19 @@ def json = groovy.json.JsonOutput.toJson([eMail: eMail, carType: carType])</camu
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url ">http://activemq:8161/api/message/offerList?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/finalOffer?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
-                <camunda:script scriptFormat="groovy">def finalListOfOffers = execution.getVariable("final_list_of_offers")
-def json = groovy.json.JsonOutput.toJson([offers: finalListOfOffers])</camunda:script>
+                <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
+
+def finalOffer = execution.getVariable("finalOffer")
+return JsonOutput.toJson([offer : finalOffer])</camunda:script>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                </camunda:map>
               </camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
@@ -193,17 +213,8 @@ def json = groovy.json.JsonOutput.toJson([offers: finalListOfOffers])</camunda:s
       <bpmn:outgoing>Flow_0uqmoj4</bpmn:outgoing>
       <bpmn:outgoing>Flow_1m3oznv</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:startEvent id="StartEvent_1" name="Angebote einholen gestartet" camunda:asyncBefore="true">
-      <bpmn:extensionElements>
-        <camunda:formData>
-          <camunda:formField id="carType" label="carType" type="string" defaultValue="">
-            <camunda:properties />
-            <camunda:validation>
-              <camunda:constraint name="required" config="" />
-            </camunda:validation>
-          </camunda:formField>
-        </camunda:formData>
-      </bpmn:extensionElements>
+    <bpmn:startEvent id="StartEvent_1" name="Angebote einholen gestartet">
+      <bpmn:extensionElements />
       <bpmn:outgoing>Flow_1</bpmn:outgoing>
       <bpmn:dataOutputAssociation id="DataOutputAssociation_0u929vr">
         <bpmn:targetRef>DataObjectReference_10eed85</bpmn:targetRef>
@@ -216,22 +227,46 @@ def json = groovy.json.JsonOutput.toJson([offers: finalListOfOffers])</camunda:s
           <camunda:inputOutput>
             <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/identify?carType=${carType}</camunda:inputParameter>
             <camunda:inputParameter name="method">GET</camunda:inputParameter>
-            <camunda:outputParameter name="suited_vendors">${response}</camunda:outputParameter>
+            <camunda:outputParameter name="suitedVendors">${response}</camunda:outputParameter>
           </camunda:inputOutput>
           <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>
         <camunda:executionListener event="end">
           <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
 
-def json = execution.getVariable("suited_vendors")
-json = (json == null) ? "[]" : json.toString()
+def json = execution.getVariable("suitedVendors")
 
 def parsed = new JsonSlurper().parseText(json)
 def count = (parsed instanceof List) ? parsed.size() : 0
 
-execution.setVariable("vendorList", parsed)
+
+def carVendorList = new ArrayList()
+
+if (parsed instanceof List) {
+  parsed.each { item -&gt;
+    def m = new HashMap()
+    // copy all keys/values into a plain HashMap
+    item.each { k, v -&gt;
+      m.put(k.toString(), v)   // keys as String
+    }
+    carVendorList .add(m)
+  }
+}
+
+execution.setVariable("carVendorList", carVendorList )
+
+execution.setVariable("vendorList", JsonOutput.toJson(parsed))
 
 execution.setVariable("vendorCount", count)</camunda:script>
+        </camunda:executionListener>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="groovy">def carType = execution.getVariable("carType")
+
+if (carType == null) {
+  carType = "Polo_V"
+  execution.setVariable("carType", carType)
+}</camunda:script>
         </camunda:executionListener>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1</bpmn:incoming>
@@ -255,9 +290,15 @@ execution.setVariable("vendorCount", count)</camunda:script>
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://activemq:8161/api/message/abort?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/abort?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">There are currently no offers for this type of car. We are sorry and hope you consider another car or try it again in the future.</camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
           </camunda:connector>
@@ -265,17 +306,21 @@ execution.setVariable("vendorCount", count)</camunda:script>
       </bpmn:messageEventDefinition>
     </bpmn:endEvent>
     <bpmn:sequenceFlow id="Flow_1pbs7u7" name="Nein" sourceRef="Gateway_0stuln3" targetRef="Event_0w1b0it">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${offerCounter == 0}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${offerCount == 0}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1q6rjpc" name="Ja" sourceRef="Gateway_0stuln3" targetRef="Task_5">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${offerCounter &gt; 0}</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${offerCount &gt; 0}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:userTask id="Task_6" name="Angebotsübersicht prüfen">
       <bpmn:extensionElements>
-        <camunda:inputOutput>
-          <camunda:inputParameter name="list_of_offers">$[list_of_offers}</camunda:inputParameter>
-          <camunda:outputParameter name="final_list_of_offers">${final_list_of_offers}</camunda:outputParameter>
-        </camunda:inputOutput>
+        <camunda:formData>
+          <camunda:formField id="offerList" label="Die derzeitigen Angebote" type="string" defaultValue="${offerListJson}" />
+          <camunda:formField id="finalOffer" label="Die aktualisierten Angebote" type="string" />
+        </camunda:formData>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
+execution.setVariable("offerListJson", JsonOutput.toJson(offerList))</camunda:script>
+        </camunda:executionListener>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_8</bpmn:incoming>
       <bpmn:outgoing>Flow_06u82u7</bpmn:outgoing>
@@ -299,13 +344,26 @@ execution.setVariable("vendorCount", count)</camunda:script>
           <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
 
 def json = execution.getVariable("offers")
-json = (json == null) ? "[]" : json.toString()
 
 def parsed = new JsonSlurper().parseText(json)
-def count = (parsed instanceof List) ? parsed.size() : 0
 
-execution.setVariable("offerList", parsed)
+def offerList = new ArrayList()
 
+if (parsed instanceof List) {
+  parsed.each { item -&gt;
+    def m = new HashMap()
+    if (item instanceof Map) {
+      item.each { k, v -&gt;
+        m.put(k.toString(), v)
+      }
+    }
+    offerList.add(m)
+  }
+}
+
+def count = (offerList instanceof List) ? offerList.size() : 0
+
+execution.setVariable("offerList", offerList)
 execution.setVariable("offerCount", count)</camunda:script>
         </camunda:executionListener>
       </bpmn:extensionElements>
@@ -326,11 +384,23 @@ execution.setVariable("offerCount", count)</camunda:script>
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/evaluateOffers?offers=${offers]</camunda:inputParameter>
-            <camunda:inputParameter name="method">GET</camunda:inputParameter>
-            <camunda:outputParameter name="list_of_offers">${result}</camunda:outputParameter>
+            <camunda:inputParameter name="url">http://quarkus:8088/api/carVendors/evaluateOffers</camunda:inputParameter>
+            <camunda:inputParameter name="method">POST</camunda:inputParameter>
+            <camunda:inputParameter name="headers">
+              <camunda:map>
+                <camunda:entry key="Content-Type">application/json</camunda:entry>
+              </camunda:map>
+            </camunda:inputParameter>
+            <camunda:inputParameter name="payload">
+              <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
+
+def offerList = execution.getVariable("offerList")
+def json = JsonOutput.toJson(offerList)
+return json</camunda:script>
+            </camunda:inputParameter>
+            <camunda:outputParameter name="offerList">${response}</camunda:outputParameter>
           </camunda:inputOutput>
-          <camunda:connectorId>http-connect</camunda:connectorId>
+          <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1q6rjpc</bpmn:incoming>
@@ -341,7 +411,7 @@ execution.setVariable("offerCount", count)</camunda:script>
   <bpmn:message id="Message_15em9gt" name="Händlerabsagenachricht" />
   <bpmn:message id="Message_0llfvvl" name="Händlerzusagenachricht" />
   <bpmn:message id="Message_3u2hu4e" name="Auftragsabbruchnachricht" />
-  <bpmn:message id="Message_3hja75u" name="Angebotelistnachricht" />
+  <bpmn:message id="Message_3hja75u" name="Angebotenachricht" />
   <bpmn:error id="Error_1varjdi" name="NoOffersAvailable" errorCode="" camunda:errorMessage="" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_AngeboteEinholen">
@@ -670,7 +740,7 @@ execution.setVariable("offerCount", count)</camunda:script>
         <di:waypoint x="1950" y="462" />
         <di:waypoint x="1950" y="240" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1955" y="256" width="90" height="27" />
+          <dc:Bounds x="1956" y="256" width="88" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0zuph59_di" bpmnElement="Association_0zuph59">
