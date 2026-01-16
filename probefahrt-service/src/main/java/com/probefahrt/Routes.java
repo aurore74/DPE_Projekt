@@ -15,7 +15,7 @@ public class Routes extends RouteBuilder {
   @Override
   public void configure() {
 
-    // 1) generate eien Nachricht jede 10 sek -> JMS
+    // 1) generate einen Nachricht jede 10 sek -> JMS
     from("timer:gen?period=10s")
         .routeId("generator")
         .setBody().simple(
@@ -51,7 +51,7 @@ public class Routes extends RouteBuilder {
             .toD("file:outbox/other?fileName=${date:now:yyyyMMdd-HHmmssSSS}-${header.eventType}.xml")
         .end()
 
-        // einfache Transformation  XML -> JSON 
+        // Transformation  XML -> JSON 
         .setBody(exchange -> {
           String type = exchange.getIn().getHeader("eventType", String.class);
           String xml = exchange.getIn().getBody(String.class);

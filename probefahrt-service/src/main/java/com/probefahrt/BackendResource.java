@@ -40,6 +40,8 @@ public class BackendResource {
        Prozess starten
        ========================= */
 
+
+
     @POST
     @Path("/start/{requestId}")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -101,6 +103,22 @@ public class BackendResource {
         ).build();
     }
 
+    /**
+     *
+     * Beispiel:
+     * POST /backend/message/Terminvorschlag/R508
+     */
+    @POST
+    @Path("/message/{messageName}/{requestId}")
+    public Response message(
+            @PathParam("messageName") String messageName,
+            @PathParam("requestId") String requestId
+    ) {
+        return Response.ok(
+                camunda.correlateMessage(messageName, requestId)
+        ).build();
+    }
+
     /* =========================
        JMS → Camel
        ========================= */
@@ -131,7 +149,34 @@ public class BackendResource {
         );
 
         return Response.ok(
-                "Terminbestätigung in JMS Queue gesendet"
+                "Terminbestätigung (XML) in JMS Queue gesendet"
+        ).build();
+    }
+
+    /**
+     * Test:
+     * POST http://localhost:8088/backend/terminbestaetigung-json
+     * Content-Type: application/json
+     * Body:
+     * {
+     *   "requestId": "R601",
+     *   "vehicle": "Golf-7",
+     *   "slot": "2026-01-20T10:00Z",
+     *   "status": "confirmed"
+     * }
+     */
+    @POST
+    @Path("/terminbestaetigung-json")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response sendTerminbestaetigungJson(String jsonBody) {
+
+        producer.sendBody(
+                "activemq:queue:terminbestaetigung.queue",
+                jsonBody
+        );
+
+        return Response.ok(
+                "Terminbestätigung (JSON) in JMS Queue gesendet"
         ).build();
     }
 
@@ -149,7 +194,6 @@ public class BackendResource {
                 "Terminabsage in JMS Queue gesendet"
         ).build();
     }
-
 
     /* =========================
        DTO
