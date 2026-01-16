@@ -1,0 +1,29 @@
+package edu.thi.demo.app;
+
+import jakarta.jms.ConnectionFactory;
+import org.apache.activemq.ActiveMQConnectionFactory;
+import org.apache.camel.component.jms.JmsComponent;
+import org.apache.camel.main.Main;
+import edu.thi.demo.jms.InstituteRoutes;
+import edu.thi.demo.jms.CarVendorRoutes;
+
+public class App {
+
+	public static void main(String... args) throws Exception {
+ 		new App().boot();
+	}
+
+	public void boot() throws Exception {
+		Main main = new Main();
+
+
+		ConnectionFactory connectionFactory = new ActiveMQConnectionFactory("tcp://broker:61616");
+
+		main.bind("jms", JmsComponent.jmsComponentAutoAcknowledge(connectionFactory));
+
+		main.configure().addRoutesBuilder(new InstituteRoutes());
+		main.configure().addRoutesBuilder(new CarVendorRoutes());
+
+		main.run();
+	}
+}
