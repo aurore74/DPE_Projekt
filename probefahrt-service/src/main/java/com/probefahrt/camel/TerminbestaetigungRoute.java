@@ -6,34 +6,35 @@ import org.apache.camel.builder.RouteBuilder;
 
 import java.util.Map;
 
-/**
- * Verantwortlich: Ursule Kouekem
- *
- * - Empfang der Terminbestätigung aus JMS (asynchron)
- * - Transformation JSON -> XML (bidirektional zu TerminanfrageRoute XML->JSON)
- * - Persistenz im Dateisystem (zweites System)
- * - Weiterleitung an CIB Seven / Camunda per Message Correlation
- *   (Prozess wartet an Message Intermediate Catch Event "Terminbestaetigt")
- */
 @ApplicationScoped
 public class TerminbestaetigungRoute extends RouteBuilder {
+
+    /**
+     * Verantwortlich: Ursule Kouekem
+     *
+     * Zweck:
+     * - Liest Terminbestätigungen (JSON) aus ActiveMQ
+     * - Transformiert JSON -> XML
+     * - Speichert XML in der Outbox
+     * - Korreliert die Message zurück an Camunda (engine-rest/message)
+     */
 
     @Override
     public void configure() {
 
-        // Robust: falls Camunda down/400 etc. -> Route soll nicht Quarkus killen
+        // Fehler abfangen, damit Quarkus nicht komplett stoppt
         onException(Exception.class)
-            .log("FEHLER in TerminbestaetigungRoute: ${exception.class} - ${exception.message}")
+            .log("FEHLER TerminbestaetigungRoute: ${exception.message}")
             .handled(true);
 
-        from("activemq:queue:terminbestaetigung.queue")
+        from("{{probefahrt.queue.terminbestaetigung}}")
             .routeId("terminbestaetigung-route")
             .log("Terminbestätigung empfangen (JSON): ${body}")
 
-            // 1) JSON -> Map
+            // JSON -> Map
             .unmarshal().json()
 
-            // 2) requestId als Header
+            // requestId als Header (für Dateiname + Correlation)
             .process(ex -> {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> map = ex.getIn().getBody(Map.class);
@@ -44,7 +45,7 @@ public class TerminbestaetigungRoute extends RouteBuilder {
                 ex.getIn().setHeader("requestId", requestId);
             })
 
-            // 3) Map -> XML String (Transformation)
+            // Transformation: Map -> XML
             .process(ex -> {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> map = ex.getIn().getBody(Map.class);
@@ -64,11 +65,12 @@ public class TerminbestaetigungRoute extends RouteBuilder {
                 ex.getIn().setBody(xml);
             })
 
-            // 4) Persistenz: File
-            .to("file:outbox/terminbestaetigung?fileName=terminbestaetigung-${date:now:yyyyMMddHHmmss}-${header.requestId}.xml")
-            .log("Terminbestätigung als XML gespeichert für requestId=${header.requestId}")
+            // Persistenz: Datei schreiben
+            .toD("file:{{probefahrt.outbox.dir}}/terminbestaetigung"
+                + "?fileName=terminbestaetigung-${date:now:yyyyMMddHHmmss}-${header.requestId}.xml")
+            .log("XML gespeichert (requestId=${header.requestId})")
 
-            // 5) Camunda Message Correlation (BPMN Message Name: Terminbestaetigt)
+            // Camunda Message Correlation
             .process(ex -> {
                 String requestId = ex.getIn().getHeader("requestId", String.class);
                 if (requestId == null || requestId.isBlank()) requestId = "UNKNOWN";
@@ -85,9 +87,9 @@ public class TerminbestaetigungRoute extends RouteBuilder {
             .setHeader(Exchange.HTTP_METHOD, constant("POST"))
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
 
-            // CIB Seven / Camunda REST
-            .to("http://localhost:8080/engine-rest/message")
-            .log("Camunda korreliert: Terminbestaetigt für requestId=${header.requestId}");
+            // CIB Seven / Camunda REST (konfigurierbar)
+            .toD("{{camunda.base-url}}/message?throwExceptionOnFailure=false")
+            .log("Camunda Correlation versucht: requestId=${header.requestId}, http=${header.CamelHttpResponseCode}");
     }
 
     private static String escapeXml(String s) {

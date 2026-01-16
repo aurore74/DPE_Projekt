@@ -3,80 +3,110 @@ package com.probefahrt.worker;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
-import jakarta.ws.rs.client.*;
-import jakarta.ws.rs.core.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
 import org.apache.camel.ProducerTemplate;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.ClientBuilder;
+import jakarta.ws.rs.client.Entity;
 
 import java.util.Map;
 
-@Path("/worker/terminanfrage-senden")
+/**
+ * Verantwortlich: Ursule Kouekem
+ *
+ * External Task Worker:
+ * - Holt eine External Task (Topic: terminanfrage-senden)
+ * - Liest businessKey als requestId
+ * - Sendet XML Terminanfrage asynchron in ActiveMQ
+ * - Schließt anschließend die Task ab
+ */
 @ApplicationScoped
+@Path("/worker/terminanfrage-senden")
 @Produces(MediaType.TEXT_PLAIN)
 public class TerminAnfrageSendenWorker {
 
-    private static final String CAMUNDA_URL = "http://localhost:8080/engine-rest/external-task";
+    @ConfigProperty(name = "probefahrt.worker.camunda.externalTaskUrl")
+    String externalTaskUrl;
+
+    @ConfigProperty(name = "probefahrt.worker.id")
+    String workerId;
+
+    @ConfigProperty(name = "probefahrt.worker.lockDurationMs")
+    long lockDurationMs;
+
+    @ConfigProperty(name = "probefahrt.worker.maxTasks", defaultValue = "1")
+    int maxTasks;
+
+    @ConfigProperty(name = "probefahrt.worker.topic.terminanfrage")
+    String topicName;
+
+    @ConfigProperty(name = "probefahrt.queue.terminanfrage")
+    String terminanfrageQueue;
+
+    @ConfigProperty(name = "probefahrt.demo.vehicle", defaultValue = "Golf-7")
+    String demoVehicle;
+
+    @ConfigProperty(name = "probefahrt.demo.slot", defaultValue = "2026-01-20T10:00Z")
+    String demoSlot;
 
     @Inject
     ProducerTemplate producer;
 
     @POST
-    @Path("/{requestId}")
-    public Response execute(@PathParam("requestId") String requestId) {
+    public Response execute() {
 
         Client client = ClientBuilder.newClient();
 
-        // 1) Fetch&Lock
+        // 1) Fetch & Lock
         String fetchBody = """
         {
-          "workerId": "probefahrt-worker",
-          "maxTasks": 10,
+          "workerId": "%s",
+          "maxTasks": %d,
           "usePriority": true,
           "topics": [
-            { "topicName": "terminanfrage-senden", "lockDuration": 10000 }
+            { "topicName": "%s", "lockDuration": %d }
           ]
         }
-        """;
+        """.formatted(workerId, maxTasks, topicName, lockDurationMs);
 
         Map<String, Object>[] tasks = client
-            .target(CAMUNDA_URL + "/fetchAndLock")
+            .target(externalTaskUrl + "/fetchAndLock")
             .request(MediaType.APPLICATION_JSON)
             .post(Entity.json(fetchBody), Map[].class);
 
         if (tasks == null || tasks.length == 0) {
-            return Response.ok("Keine External Task gefunden (topic terminanfrage-senden)").build();
+            return Response.ok("Keine External Task gefunden (Topic=" + topicName + ")").build();
         }
 
-        // 2) Finde die Task mit passendem businessKey
-        Map<String, Object> chosen = null;
-        for (Map<String, Object> t : tasks) {
-            Object bk = t.get("businessKey");
-            if (bk != null && requestId.equals(bk.toString())) {
-                chosen = t;
-                break;
-            }
-        }
+        Map<String, Object> task = tasks[0];
+        String taskId = (String) task.get("id");
+        String businessKey = task.get("businessKey") != null ? task.get("businessKey").toString() : "UNKNOWN";
 
-        if (chosen == null) {
-            return Response.ok("Tasks gefunden, aber keine mit businessKey=" + requestId).build();
-        }
+        // 2) XML bauen (RequestId = businessKey)
+        String xml = "<appointment type='AppointmentProposed' id='A" + System.currentTimeMillis()
+                + "' requestId='" + businessKey
+                + "' vehicle='" + demoVehicle
+                + "' slot='" + demoSlot + "'/>";
 
-        String taskId = (String) chosen.get("id");
+        // 3) JMS senden
+        producer.sendBody(terminanfrageQueue, xml);
 
-        // 3) Prozess -> JMS 
-        String xml = "<appointment type='AppointmentProposed' id='A0001' requestId='" + requestId
-                + "' vehicle='Golf-7' slot='2026-01-20T10:00Z'/>";
-
-        producer.sendBody("activemq:queue:terminanfrage.queue", xml);
-
-        // 4) Complete
+        // 4) Task abschließen
         String completeBody = """
-        { "workerId": "probefahrt-worker" }
-        """;
+        { "workerId": "%s" }
+        """.formatted(workerId);
 
-        client.target(CAMUNDA_URL + "/" + taskId + "/complete")
+        client
+            .target(externalTaskUrl + "/" + taskId + "/complete")
             .request(MediaType.APPLICATION_JSON)
             .post(Entity.json(completeBody));
 
-        return Response.ok("External Task abgeschlossen + JMS gesendet (requestId=" + requestId + ")").build();
+        client.close();
+
+        return Response.ok("Task abgeschlossen + JMS gesendet (requestId=" + businessKey + ")").build();
     }
 }

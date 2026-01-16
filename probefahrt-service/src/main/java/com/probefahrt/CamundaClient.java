@@ -6,67 +6,64 @@ import jakarta.ws.rs.client.ClientBuilder;
 import jakarta.ws.rs.client.Entity;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
 
+/**
+ * Verantwortlich: Ursule Kouekem
+ *
+ * Zweck:
+ * - Kapselt REST-Aufrufe an Camunda/CIB seven
+ * - Start per Message-Start-Event
+ * - Correlation per Message + businessKey
+ */
 @ApplicationScoped
 public class CamundaClient {
 
-    private static final String CAMUNDA_URL =
-            "http://localhost:8080/engine-rest/message";
+    @ConfigProperty(name = "camunda.base-url")
+    String camundaBaseUrl; // z.B. http://localhost:8080/engine-rest
 
-    /**
-     * Startet einen Prozess über ein Message-Start-Event
-     * Message-Name: Probefahrt-Anfrage
-     */
+    @ConfigProperty(name = "camunda.message.start")
+    String startMessageName; // z.B. Probefahrt-Anfrage
+
     public String startByMessage(String requestId,
                                  Boolean fahrzeugVerfuegbar,
                                  Boolean alternativeGefunden) {
 
-        String payload = """
-        {
-          "messageName": "Probefahrt-Anfrage",
-          "businessKey": "%s",
-          "processVariables": {
-            "fahrzeugVerfuegbar": { "value": %s, "type": "Boolean" },
-            "alternativeGefunden": { "value": %s, "type": "Boolean" }
-          }
-        }
-        """.formatted(
+        MessageRequest req = new MessageRequest(
+                startMessageName,
                 requestId,
                 fahrzeugVerfuegbar,
                 alternativeGefunden
         );
 
-        return sendMessage(payload);
+        return sendMessage(req);
     }
 
-    /**
-     * Korreliert eine Message über Business Key
-     */
     public String correlateMessage(String messageName, String businessKey) {
-
-    String payload = """
-    {
-      "messageName": "%s",
-      "businessKey": "%s"
+        MessageRequest req = new MessageRequest(messageName, businessKey);
+        return sendMessage(req);
     }
-    """.formatted(messageName, businessKey);
 
-    return sendMessage(payload);
-}
+    private String sendMessage(MessageRequest request) {
 
-
-    /**
-     * Gemeinsame REST-Kommunikation mit Camunda
-     */
-    private String sendMessage(String json) {
+        String url = camundaBaseUrl + "/message";
 
         Client client = ClientBuilder.newClient();
+        Response response = null;
 
-        Response response = client
-                .target(CAMUNDA_URL)
-                .request(MediaType.APPLICATION_JSON)
-                .post(Entity.json(json));
+        try {
+            response = client
+                    .target(url)
+                    .request(MediaType.APPLICATION_JSON)
+                    .post(Entity.entity(request, MediaType.APPLICATION_JSON));
 
-        return "Camunda Antwort: HTTP " + response.getStatus();
+            return "Camunda Antwort: HTTP " + response.getStatus();
+
+        } finally {
+            if (response != null) {
+                response.close();
+            }
+            client.close();
+        }
     }
 }
