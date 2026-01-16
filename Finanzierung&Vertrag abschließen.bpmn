@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" id="Definitions_FinanzierungVertrag" targetNamespace="http://example.com/bpmn" exporter="Camunda Modeler" exporterVersion="5.40.1">
   <bpmn:collaboration id="Collaboration_FinanzierungVertrag">
-    <bpmn:extensionElements />
     <bpmn:participant id="Participant_Haendler" name="Finanzierung&#38;Vertrag abschließen" processRef="Process_FinanzierungVertrag" />
     <bpmn:participant id="Participant_Kunde" name="Kunde" />
     <bpmn:participant id="Participant_Finanzinstitut" name="Finanzinstitut">
@@ -9,90 +8,140 @@
     </bpmn:participant>
     <bpmn:participant id="Participant_App" name="Application" />
     <bpmn:messageFlow id="Flow_Start" sourceRef="Participant_App" targetRef="StartEvent_AngebotGenehmigt" />
-    <bpmn:messageFlow id="Flow_AnfrageFinanz" targetRef="Participant_Finanzinstitut" />
-    <bpmn:messageFlow id="Flow_AntwortFinanz" sourceRef="Participant_Finanzinstitut" />
     <bpmn:messageFlow id="Flow_VertragAnKunde" sourceRef="Task_VertragUebermitteln" targetRef="Participant_Kunde" />
-    <bpmn:messageFlow id="Flow_KundenFreigabe" sourceRef="Participant_Kunde" />
-    <bpmn:messageFlow id="Flow_0hzpun5" sourceRef="Participant_App" targetRef="StartEvent_AngebotGenehmigt" />
+    <bpmn:messageFlow id="Flow_0hzpun5" name="Finanzierung&#38;Vertrag abschließen starten" sourceRef="Participant_App" targetRef="StartEvent_AngebotGenehmigt" />
     <bpmn:messageFlow id="Flow_079jary" name="Vertragsangebotsnachricht" sourceRef="Task_VertragUebermitteln" targetRef="Participant_Kunde" />
     <bpmn:messageFlow id="Flow_1j5or32" name="Kundenzusagenachricht" sourceRef="Participant_Kunde" targetRef="Event_0dk396i" />
     <bpmn:messageFlow id="Flow_13ccs6y" name="Stornierungsnachricht" sourceRef="Event_09w1015" targetRef="Participant_Kunde" />
     <bpmn:messageFlow id="Flow_0k5o7n8" name="Verhandlungserfolgsnachricht" sourceRef="Event_1itdobe" targetRef="Participant_Kunde" />
     <bpmn:messageFlow id="Flow_0z5eu0b" name="Finanzinstitutanfragenachricht" sourceRef="Task_3" targetRef="Participant_Finanzinstitut" />
-    <bpmn:messageFlow id="Flow_0kt4802" name="Finanzinstitutabsagenachricht" sourceRef="Participant_Finanzinstitut" targetRef="Event_0kwt43o" />
     <bpmn:messageFlow id="Flow_184yq8u" name="Finanzinstitutzusagenachricht" sourceRef="Participant_Finanzinstitut" targetRef="Event_02ndvga" />
     <bpmn:messageFlow id="Flow_1efwho6" name="Kundenabsagenachricht" sourceRef="Participant_Kunde" targetRef="Event_0dw3cce" />
+    <bpmn:messageFlow id="Flow_0kt4802" name="Finanzinstitutabsagenachricht" sourceRef="Participant_Finanzinstitut" targetRef="Event_0kwt43o" />
     <bpmn:textAnnotation id="TextAnnotation_1s7tm6b">
       <bpmn:text>Für jedes Finanzinstitut</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="Association_1jvx90f" associationDirection="None" sourceRef="Activity_0q7w24c" targetRef="TextAnnotation_1s7tm6b" />
   </bpmn:collaboration>
-  <bpmn:process id="Process_FinanzierungVertrag" name="Finanzierung &#38; Vertrag aushandeln" isExecutable="true">
+  <bpmn:process id="Process_FinanzierungVertrag" name="Finanzierung &#38; Vertrag aushandeln" isExecutable="true" camunda:historyTimeToLive="99999">
     <bpmn:laneSet id="LaneSet_0171fie">
-      <bpmn:lane id="Lane_1w5258k" name="Finanzierungsexperten">
-        <bpmn:flowNodeRef>Activity_1pwxx67</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_0bfj1uq</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Activity_0q7w24c</bpmn:flowNodeRef>
-      </bpmn:lane>
       <bpmn:lane id="Lane_1vj3zkl" name="Allgemeine Verwaltung">
         <bpmn:flowNodeRef>StartEvent_AngebotGenehmigt</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Task_VertragEntwurfErstellen</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0zg1cnf</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Gateway_0kxpfc0</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_09w1015</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_0onudan</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1itdobe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_09w1015</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_11kj1fn</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Event_1ngk50d</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1n09qc2</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_1rqx03k</bpmn:flowNodeRef>
-        <bpmn:flowNodeRef>Event_1n04ymb</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_1w5258k" name="Finanzierungsexperten">
+        <bpmn:flowNodeRef>Activity_0vqciv7</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_060ybox</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0q7w24c</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Activity_0bfj1uq</bpmn:flowNodeRef>
       </bpmn:lane>
     </bpmn:laneSet>
     <bpmn:dataStoreReference id="DataStoreReference_1wex357" name="Daten über Finanzinstitute" />
     <bpmn:dataStoreReference id="DataStoreReference_0ny36a7" name="Vertragsdaten" />
-    <bpmn:startEvent id="StartEvent_AngebotGenehmigt" name="Finanzierung&#38;Vertrag abschließen gestartet">
+    <bpmn:startEvent id="StartEvent_AngebotGenehmigt" name="Finanzierung&#38;Vertrag abschließen starten">
       <bpmn:outgoing>Flow_0g7awxg</bpmn:outgoing>
-      <bpmn:messageEventDefinition />
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_05gx377">
+        <bpmn:targetRef>DataObjectReference_1b57cld</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:messageEventDefinition messageRef="Message_0o2m7hp" />
     </bpmn:startEvent>
     <bpmn:serviceTask id="Task_VertragEntwurfErstellen" name="Vertragsentwurf erstellen">
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">http://host.docker.internal:8088/api/institute/createContract</camunda:inputParameter>
+            <camunda:inputParameter name="url">http://quarkus:8088/api/institutes/createContractDraft?&amp;customerName=${customerName}&amp;totalCosts=${totalCosts}</camunda:inputParameter>
             <camunda:inputParameter name="method">GET</camunda:inputParameter>
-            <camunda:outputParameter name="contract_draft">${response}</camunda:outputParameter>
+            <camunda:outputParameter name="contractDraft">${response}</camunda:outputParameter>
           </camunda:inputOutput>
           <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="groovy">def additionalCosts = execution.getVariable("additionalCosts")
+def costs = execution.getVariable("costs")
+def customerName = execution.getVariable("customerName")
+
+def additionalCostsNum = (additionalCosts ?: 200) as BigDecimal
+def costsNum = (costs ?: 10000) as BigDecimal
+def totalCosts = additionalCostsNum + costsNum
+execution.setVariable("totalCosts", totalCosts)
+
+if (customerName == null) {
+  customerName = "Horst"
+  execution.setVariable("customerName", customerName)
+}</camunda:script>
+        </camunda:executionListener>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0g7awxg</bpmn:incoming>
       <bpmn:outgoing>Flow_0bilnvn</bpmn:outgoing>
+      <bpmn:property id="Property_0qdl9ea" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_1c0w26y">
+        <bpmn:sourceRef>DataObjectReference_1b57cld</bpmn:sourceRef>
+        <bpmn:targetRef>Property_0qdl9ea</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_0zg1cnf" name="Geeignete Finanzinstitute suchen">
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">http://host.docker.internal:8088/api/institute/identify?draft=${contractDraft}</camunda:inputParameter>
-            <camunda:inputParameter name="method">GET</camunda:inputParameter>
-            <camunda:outputParameter name="suitable_institutions">${response}</camunda:outputParameter>
+            <camunda:inputParameter name="url">http://quarkus:8088/api/institutes/identify</camunda:inputParameter>
+            <camunda:inputParameter name="method">POST</camunda:inputParameter>
+            <camunda:inputParameter name="payload">
+              <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+ 
+
+def json = execution.getVariable("contractDraft")
+def contractDraft = new JsonSlurper().parseText(json)
+
+return JsonOutput.toJson([
+  borrower: contractDraft.borrower,
+  lender: contractDraft.lender,
+  interestRate: contractDraft.interestRate,
+  loan: contractDraft.loan
+])</camunda:script>
+            </camunda:inputParameter>
+            <camunda:inputParameter name="headers">
+              <camunda:map>
+                <camunda:entry key="Content-Type">application/json</camunda:entry>
+              </camunda:map>
+            </camunda:inputParameter>
+            <camunda:outputParameter name="suitedInstitutes">${response}</camunda:outputParameter>
           </camunda:inputOutput>
           <camunda:connectorId>http-connector</camunda:connectorId>
         </camunda:connector>
         <camunda:executionListener event="end">
           <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
 
-def json = execution.getVariable("suited_institutes")
-json = (json == null) ? "[]" : json.toString()
-
+def json = execution.getVariable("suitedInstitutes") as String
 def parsed = new JsonSlurper().parseText(json)
-def count = (parsed instanceof List) ? parsed.size() : 0
 
-execution.setVariable("instituteList", parsed)
+def instituteList = new ArrayList()
 
-execution.setVariable("instituteCount", count)</camunda:script>
+if (parsed instanceof List) {
+  parsed.each { item -&gt;
+    def m = new HashMap()
+    // copy all keys/values into a plain HashMap
+    item.each { k, v -&gt;
+      m.put(k.toString(), v)   // keys as String
+    }
+    instituteList.add(m)
+  }
+}
+
+execution.setVariable("instituteList", instituteList)
+execution.setVariable("instituteCount", instituteList.size())</camunda:script>
         </camunda:executionListener>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0bilnvn</bpmn:incoming>
-      <bpmn:outgoing>Flow_0h44uok</bpmn:outgoing>
+      <bpmn:outgoing>Flow_05h39a6</bpmn:outgoing>
       <bpmn:property id="Property_0egimzx" name="__targetRef_placeholder" />
       <bpmn:dataInputAssociation id="DataInputAssociation_18szwnf">
         <bpmn:sourceRef>DataStoreReference_1wex357</bpmn:sourceRef>
@@ -102,11 +151,11 @@ execution.setVariable("instituteCount", count)</camunda:script>
         <bpmn:targetRef>DataObjectReference_09p224h</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="Activity_1pwxx67" name="Verträge aggregieren">
+    <bpmn:serviceTask id="Activity_0vqciv7" name="Verträge aggregieren">
       <bpmn:extensionElements>
         <camunda:connector>
           <camunda:inputOutput>
-            <camunda:inputParameter name="url">http://host.docker.internal:8088/api/institute/aggregateOffers</camunda:inputParameter>
+            <camunda:inputParameter name="url">http://quarkus:8088/api/institutes/contracts</camunda:inputParameter>
             <camunda:inputParameter name="method">GET</camunda:inputParameter>
             <camunda:outputParameter name="contracts">${response}</camunda:outputParameter>
           </camunda:inputOutput>
@@ -115,104 +164,141 @@ execution.setVariable("instituteCount", count)</camunda:script>
         <camunda:executionListener event="end">
           <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
 
-def raw = execution.getVariable("contracts")
-raw = (raw == null || raw.toString().trim().isEmpty()) ? "[]" : raw.toString()
+def json = execution.getVariable("contracts")
+json = (json == null) ? "[]" : json.toString()
 
-def list = new JsonSlurper().parseText(raw)
-def count = (parsed instanceof List) ? parsed.size() : 0
+def parsed = new JsonSlurper().parseText(json)
+def contractList = new ArrayList()
 
-execution.setVariable("contractList", list)
-execution.setVariable("contractCount", count)</camunda:script>
+if (parsed instanceof List) {
+  parsed.each { item -&gt;
+    def m = new HashMap()
+    // copy all keys/values into a plain HashMap
+    item.each { k, v -&gt;
+      m.put(k.toString(), v)   // keys as String
+    }
+    contractList.add(m)
+  }
+}
+
+execution.setVariable("contractList", contractList)
+
+execution.setVariable("contractCount", contractList.size())</camunda:script>
         </camunda:executionListener>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1b02ybd</bpmn:incoming>
-      <bpmn:outgoing>Flow_19p6ymb</bpmn:outgoing>
-      <bpmn:property id="Property_0xdp7g6" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_0skzewn">
+      <bpmn:incoming>Flow_1qpvbqs</bpmn:incoming>
+      <bpmn:outgoing>Flow_1m7wbml</bpmn:outgoing>
+      <bpmn:property id="Property_1dlqs0n" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_11cpe65">
         <bpmn:sourceRef>DataStoreReference_0ny36a7</bpmn:sourceRef>
-        <bpmn:targetRef>Property_0xdp7g6</bpmn:targetRef>
+        <bpmn:targetRef>Property_1dlqs0n</bpmn:targetRef>
       </bpmn:dataInputAssociation>
     </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_060ybox" name="Gibt es Verträge?">
+      <bpmn:incoming>Flow_1m7wbml</bpmn:incoming>
+      <bpmn:outgoing>Flow_0lv9r9b</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0g37d52</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_0onudan" name="Gibt es passende Institute?">
+      <bpmn:incoming>Flow_05h39a6</bpmn:incoming>
+      <bpmn:outgoing>Flow_0fxi20g</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1gdcweh</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:dataObjectReference id="DataObjectReference_1b57cld" name="Zusätzliche Kosten" dataObjectRef="DataObject_0iu1chj" />
+    <bpmn:dataObject id="DataObject_0iu1chj" />
     <bpmn:dataObjectReference id="DataObjectReference_09p224h" name="Geeignete Finanzinstitute" dataObjectRef="DataObject_0047c2p" />
     <bpmn:dataObject id="DataObject_0047c2p" />
-    <bpmn:exclusiveGateway id="Gateway_0kxpfc0" name="Gibt es passende Institute">
-      <bpmn:incoming>Flow_0h44uok</bpmn:incoming>
-      <bpmn:outgoing>Flow_0z4ihyw</bpmn:outgoing>
-      <bpmn:outgoing>Flow_051fm4r</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="Event_09w1015" name="Prozess wird abgebrochen">
-      <bpmn:extensionElements />
-      <bpmn:incoming>Flow_1n9fqhu</bpmn:incoming>
-      <bpmn:incoming>Flow_051fm4r</bpmn:incoming>
-      <bpmn:incoming>Flow_1d0ffov</bpmn:incoming>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_0tu25ln" messageRef="Message_2rhusr1" camunda:delegateExpression="${instituteMessagingServiceDelegate.sendMessage(execution, &#34;Abort&#34;, abortMessage)}">
-        <bpmn:extensionElements />
-      </bpmn:messageEventDefinition>
-    </bpmn:endEvent>
-    <bpmn:userTask id="Activity_0bfj1uq" name="Besten Vertrag aussuchen">
-      <bpmn:extensionElements>
-        <camunda:inputOutput>
-          <camunda:inputParameter name="contractList">${contractList}</camunda:inputParameter>
-        </camunda:inputOutput>
-        <camunda:executionListener event="start">
-          <camunda:script scriptFormat="groovy">def list = execution.getVariable("contractList")
-
-if (list == null || list.isEmpty()) {
-    execution.setVariable("best_contract", null)
-
-def best = list.min { it.priceOverall as BigDecimal }
-
-execution.setVariable("bestVendor", best)</camunda:script>
-        </camunda:executionListener>
-      </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1dx2rxp</bpmn:incoming>
-      <bpmn:incoming>Flow_19p6ymb</bpmn:incoming>
-      <bpmn:outgoing>Flow_0i75lzv</bpmn:outgoing>
-    </bpmn:userTask>
     <bpmn:subProcess id="Activity_0q7w24c" name="Institutermittlungsprozess">
       <bpmn:extensionElements>
         <camunda:inputOutput>
-          <camunda:inputParameter name="suitable_institutions">${suitable institutions}</camunda:inputParameter>
-          <camunda:inputParameter name="contract_draft">${contract_draft}</camunda:inputParameter>
+          <camunda:inputParameter name="contractDraft">${contractDraft}</camunda:inputParameter>
         </camunda:inputOutput>
-        <camunda:executionListener event="start">
-          <camunda:script scriptFormat="groovy">execution.setVariable("refusal", "")
-execution.setVariable("confirmation", "")</camunda:script>
-        </camunda:executionListener>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0z4ihyw</bpmn:incoming>
-      <bpmn:outgoing>Flow_1b02ybd</bpmn:outgoing>
+      <bpmn:incoming>Flow_0fxi20g</bpmn:incoming>
+      <bpmn:outgoing>Flow_1qpvbqs</bpmn:outgoing>
       <bpmn:property id="Property_1hl9994" name="__targetRef_placeholder" />
       <bpmn:dataInputAssociation id="DataInputAssociation_16p0lqz">
         <bpmn:sourceRef>DataObjectReference_09p224h</bpmn:sourceRef>
         <bpmn:targetRef>Property_1hl9994</bpmn:targetRef>
       </bpmn:dataInputAssociation>
       <bpmn:multiInstanceLoopCharacteristics camunda:collection="${instituteList}" camunda:elementVariable="institute" />
-      <bpmn:sendTask id="Task_3" name="Anfragen an Institute senden" camunda:delegateExpression="${instituteMessagingServiceDelegate.sendMessage(execution, &#34;Inquiry&#34;, institute.instituteEmail)}">
-        <bpmn:extensionElements />
-        <bpmn:incoming>Flow_1odyigz</bpmn:incoming>
+      <bpmn:sendTask id="Task_3" name="Anfragen an Institute senden">
+        <bpmn:extensionElements>
+          <camunda:connector>
+            <camunda:inputOutput>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/instituteInquiry?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:inputParameter name="payload">
+                <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def inquiryId = execution.getVariable("inquiryId")
+def institute = execution.getVariable("institute")
+def mailAddress = institute['mailAddress']
+def contractJson = execution.getVariable("contract")
+def contractObj = new JsonSlurper().parseText(contractJson)
+
+return JsonOutput.toJson([inquiryId: inquiryId, mailAddress: mailAddress, contractDto : contractObj])</camunda:script>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
+            </camunda:inputOutput>
+            <camunda:connectorId>http-connector</camunda:connectorId>
+          </camunda:connector>
+          <camunda:executionListener event="start">
+            <camunda:script scriptFormat="groovy">import java.util.UUID
+
+def id = UUID.randomUUID().toString()
+execution.setVariable("inquiryId", id)</camunda:script>
+          </camunda:executionListener>
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_0alvsb5</bpmn:incoming>
         <bpmn:outgoing>Flow_19a0zj3</bpmn:outgoing>
       </bpmn:sendTask>
       <bpmn:startEvent id="Event_0r0awcq" name="Vertrag erhalten">
         <bpmn:outgoing>Flow_19razzp</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:intermediateCatchEvent id="Event_02ndvga" name="Zusage erhalten" camunda:asyncBefore="true">
+      <bpmn:intermediateCatchEvent id="Event_02ndvga" name="Zusage erhalten">
+        <bpmn:extensionElements />
         <bpmn:incoming>Flow_0t7pql0</bpmn:incoming>
         <bpmn:outgoing>Flow_1496str</bpmn:outgoing>
-        <bpmn:messageEventDefinition id="MessageEventDefinition_0sp72ul" messageRef="Message_30917c1" />
+        <bpmn:messageEventDefinition id="MessageEventDefinition_0sp72ul" messageRef="Message_1mt036q" />
       </bpmn:intermediateCatchEvent>
-      <bpmn:serviceTask id="Activity_1ha19e0" name="Vertrag speichern">
+      <bpmn:serviceTask id="Activity_1ha19e0" name="Vertrag speichern" camunda:asyncBefore="true">
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://host.docker.internal:8088/api/institute/identify?confirmation=${confirmation}</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://quarkus:8088/api/institutes/saveContract</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:inputParameter name="payload">
+                <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def json = execution.getVariable("contractToSave")
+def contract = new JsonSlurper().parseText(json)
+
+return JsonOutput.toJson([
+  borrower: contract.borrower,
+  lender: contract.lender,
+  interestRate: contract.interestRate,
+  loan: contract.loan
+])</camunda:script>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
             </camunda:inputOutput>
             <camunda:connectorId>http-connector</camunda:connectorId>
           </camunda:connector>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_1496str</bpmn:incoming>
-        <bpmn:outgoing>Flow_0b8fkyo</bpmn:outgoing>
+        <bpmn:outgoing>Flow_08173i5</bpmn:outgoing>
         <bpmn:dataOutputAssociation id="DataOutputAssociation_1bd8f60">
           <bpmn:targetRef>DataStoreReference_0ny36a7</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
@@ -226,19 +312,19 @@ execution.setVariable("confirmation", "")</camunda:script>
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url" />
+              <camunda:inputParameter name="url">http://quarkus:8088/api/institutes/remove?name=${institute['name']}</camunda:inputParameter>
               <camunda:inputParameter name="method">PUT</camunda:inputParameter>
             </camunda:inputOutput>
-            <camunda:connectorId>RemoveVendor</camunda:connectorId>
+            <camunda:connectorId>http-connector</camunda:connectorId>
           </camunda:connector>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_01hclge</bpmn:incoming>
         <bpmn:incoming>Flow_1xr4ulr</bpmn:incoming>
-        <bpmn:outgoing>Flow_1ra26d6</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0ngdvb3</bpmn:outgoing>
       </bpmn:serviceTask>
-      <bpmn:endEvent id="Event_01sk0fh" name="Institut abgearbeitet">
-        <bpmn:incoming>Flow_1ra26d6</bpmn:incoming>
-        <bpmn:incoming>Flow_0b8fkyo</bpmn:incoming>
+      <bpmn:endEvent id="Event_01sk0fh" name="Alle Antworten erhalten">
+        <bpmn:incoming>Flow_08173i5</bpmn:incoming>
+        <bpmn:incoming>Flow_0ngdvb3</bpmn:incoming>
       </bpmn:endEvent>
       <bpmn:boundaryEvent id="Event_14mol81" name="max. 5 Tage Wartezeit" attachedToRef="Task_3">
         <bpmn:outgoing>Flow_01hclge</bpmn:outgoing>
@@ -253,23 +339,48 @@ execution.setVariable("confirmation", "")</camunda:script>
       <bpmn:sequenceFlow id="Flow_19razzp" sourceRef="Event_0r0awcq" targetRef="Activity_1n07ftt" />
       <bpmn:userTask id="Activity_1n07ftt" name="Vertrag prüfen und anpassen">
         <bpmn:extensionElements>
-          <camunda:inputOutput>
-            <camunda:inputParameter name="contract_draft">{contract_draft}</camunda:inputParameter>
-          </camunda:inputOutput>
+          <camunda:formData>
+            <camunda:formField id="borrower" label="The name of the borrower of this loan" type="string" defaultValue="${S(contractDraft).prop(&#34;borrower&#34;).stringValue()}" />
+            <camunda:formField id="loan" label="The loan amount" type="long" defaultValue="${S(contractDraft).prop(&#34;loan&#34;).numberValue()}" />
+            <camunda:formField id="lender" label="The name of the lender of this loan" type="string" defaultValue="${institute[&#39;name&#39;]}">
+              <camunda:properties />
+              <camunda:validation />
+            </camunda:formField>
+            <camunda:formField id="interestRate" label="The interest rate for this loan" type="string" defaultValue="${S(contractDraft).prop(&#34;interestRate&#34;).numberValue().toString()}" />
+          </camunda:formData>
+          <camunda:executionListener event="end">
+            <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+ 
+def interest = execution.getVariable("interestRate")
+def loan = execution.getVariable("loan")
+def borrower = execution.getVariable("borrower")
+def lender = execution.getVariable("lender")
+
+def contractMap = [
+  borrower     : borrower,
+  lender       : lender,
+  interestRate : Double.valueOf(interestRate),
+  loan         : loan
+]
+
+execution.setVariable("contract", JsonOutput.toJson(contractMap))</camunda:script>
+          </camunda:executionListener>
+          <camunda:executionListener event="start">
+            <camunda:script scriptFormat="groovy">def newInterestRate = execution.getVariable("newInterestRate")
+
+if (newInterestRate != null)
+{
+execution.setVariable("interestRate", newInterestRate)
+}</camunda:script>
+          </camunda:executionListener>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_19razzp</bpmn:incoming>
         <bpmn:incoming>Flow_0785irc</bpmn:incoming>
-        <bpmn:outgoing>Flow_1odyigz</bpmn:outgoing>
+        <bpmn:outgoing>Flow_0alvsb5</bpmn:outgoing>
       </bpmn:userTask>
-      <bpmn:sequenceFlow id="Flow_1odyigz" sourceRef="Activity_1n07ftt" targetRef="Task_3" />
-      <bpmn:intermediateCatchEvent id="Event_0kwt43o" name="Absage erhalten" camunda:asyncBefore="true">
-        <bpmn:incoming>Flow_0c7ca9l</bpmn:incoming>
-        <bpmn:outgoing>Flow_06kiz6m</bpmn:outgoing>
-        <bpmn:messageEventDefinition id="MessageEventDefinition_18s4ekt" messageRef="Message_08rot7r" />
-      </bpmn:intermediateCatchEvent>
-      <bpmn:sequenceFlow id="Flow_0c7ca9l" sourceRef="Gateway_0581kik" targetRef="Event_0kwt43o" />
-      <bpmn:exclusiveGateway id="Gateway_0jkppa7" name="Konditionen verhandelbar?">
-        <bpmn:incoming>Flow_0o7hpac</bpmn:incoming>
+      <bpmn:exclusiveGateway id="Gateway_0jkppa7" name="Konditionen verhandelbar?" camunda:asyncBefore="true">
+        <bpmn:incoming>Flow_0o9739b</bpmn:incoming>
         <bpmn:outgoing>Flow_1xr4ulr</bpmn:outgoing>
         <bpmn:outgoing>Flow_0785irc</bpmn:outgoing>
       </bpmn:exclusiveGateway>
@@ -279,63 +390,99 @@ execution.setVariable("confirmation", "")</camunda:script>
       <bpmn:sequenceFlow id="Flow_0785irc" name="Ja" sourceRef="Gateway_0jkppa7" targetRef="Activity_1n07ftt">
         <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${negotiable == true}</bpmn:conditionExpression>
       </bpmn:sequenceFlow>
-      <bpmn:sequenceFlow id="Flow_0o7hpac" sourceRef="Activity_0wk4eqi" targetRef="Gateway_0jkppa7" />
-      <bpmn:sequenceFlow id="Flow_06kiz6m" sourceRef="Event_0kwt43o" targetRef="Activity_0wk4eqi" />
-      <bpmn:serviceTask id="Activity_0wk4eqi" name="Absage analysieren">
-        <bpmn:extensionElements>
-          <camunda:connector>
-            <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://host.docker.internal:8088/api/institute/identify?refusal=${refusal}</camunda:inputParameter>
-              <camunda:inputParameter name="method">GET</camunda:inputParameter>
-              <camunda:outputParameter name="analysis">${response}</camunda:outputParameter>
-            </camunda:inputOutput>
-            <camunda:connectorId>http-connect</camunda:connectorId>
-          </camunda:connector>
-          <camunda:executionListener event="end">
-            <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
-
-def jsonText = execution.getVariable("analysis")
-jsonText = (jsonText == null || jsonText.toString().trim().isEmpty()) ? "{}" : jsonText.toString()
-
-def parsed = new JsonSlurper().parseText(jsonText)
-
-def contractChanges = parsed.containsKey("contract_changes") ? parsed.contract_changes : null
-
-def negotiable = parsed.containsKey("negotiable") ? Boolean.valueOf(parsed.negotiable) : false
-
-execution.setVariable("contract_changes", contractChanges)
-execution.setVariable("negotiable", negotiable)</camunda:script>
-          </camunda:executionListener>
-        </bpmn:extensionElements>
-        <bpmn:incoming>Flow_06kiz6m</bpmn:incoming>
-        <bpmn:outgoing>Flow_0o7hpac</bpmn:outgoing>
-        <bpmn:property id="Property_1pf3cls" name="__targetRef_placeholder" />
-        <bpmn:dataInputAssociation id="DataInputAssociation_1hghlvt">
-          <bpmn:sourceRef>DataStoreReference_1wex357</bpmn:sourceRef>
-          <bpmn:targetRef>Property_1pf3cls</bpmn:targetRef>
-        </bpmn:dataInputAssociation>
-      </bpmn:serviceTask>
-      <bpmn:sequenceFlow id="Flow_1ra26d6" sourceRef="Activity_1oc1jf0" targetRef="Event_01sk0fh" />
-      <bpmn:sequenceFlow id="Flow_0b8fkyo" sourceRef="Activity_1ha19e0" targetRef="Event_01sk0fh" />
+      <bpmn:intermediateCatchEvent id="Event_0kwt43o" name="Absage erhalten">
+        <bpmn:extensionElements />
+        <bpmn:incoming>Flow_0c7ca9l</bpmn:incoming>
+        <bpmn:outgoing>Flow_0o9739b</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_18s4ekt" messageRef="Message_2jkp78m" />
+      </bpmn:intermediateCatchEvent>
+      <bpmn:sequenceFlow id="Flow_0c7ca9l" sourceRef="Gateway_0581kik" targetRef="Event_0kwt43o" />
+      <bpmn:sequenceFlow id="Flow_08173i5" sourceRef="Activity_1ha19e0" targetRef="Event_01sk0fh" />
+      <bpmn:sequenceFlow id="Flow_0ngdvb3" sourceRef="Activity_1oc1jf0" targetRef="Event_01sk0fh" />
+      <bpmn:sequenceFlow id="Flow_0alvsb5" sourceRef="Activity_1n07ftt" targetRef="Task_3" />
+      <bpmn:sequenceFlow id="Flow_0o9739b" sourceRef="Event_0kwt43o" targetRef="Gateway_0jkppa7" />
     </bpmn:subProcess>
     <bpmn:endEvent id="Event_1itdobe" name="Vertragsverhandlungen werden erfolgreich beendet">
       <bpmn:incoming>Flow_1n4br28</bpmn:incoming>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_0sc76or" messageRef="Message_3kplrul" camunda:delegateExpression="${instituteMessagingServiceDelegate.sendMessage(execution, &#34;Angebote&#34;, final_list_of_offers)}">
-        <bpmn:extensionElements />
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0sc76or" messageRef="Message_3kplrul">
+        <bpmn:extensionElements>
+          <camunda:connector>
+            <camunda:inputOutput>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/success?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:inputParameter name="payload">The contract negotiations were successful.</camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
+            </camunda:inputOutput>
+            <camunda:connectorId>http-connector</camunda:connectorId>
+          </camunda:connector>
+        </bpmn:extensionElements>
       </bpmn:messageEventDefinition>
     </bpmn:endEvent>
-    <bpmn:subProcess id="Activity_11kj1fn" name="Kundenzufriedenheitsabfrageprozess">
-      <bpmn:extensionElements>
-        <camunda:inputOutput>
-          <camunda:inputParameter name="best_contract">${best_contract}</camunda:inputParameter>
-        </camunda:inputOutput>
-      </bpmn:extensionElements>
+    <bpmn:endEvent id="Event_09w1015" name="Prozess wird abgebrochen">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_1n9fqhu</bpmn:incoming>
+      <bpmn:incoming>Flow_0mhg8va</bpmn:incoming>
+      <bpmn:incoming>Flow_1gdcweh</bpmn:incoming>
+      <bpmn:incoming>Flow_0g37d52</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0tu25ln" messageRef="Message_1vc8okh">
+        <bpmn:extensionElements>
+          <camunda:connector>
+            <camunda:inputOutput>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/abortProcess?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:inputParameter name="payload">${errorMessage}</camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                  <camunda:entry key="Content-Type">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
+            </camunda:inputOutput>
+            <camunda:connectorId>http-connector</camunda:connectorId>
+          </camunda:connector>
+        </bpmn:extensionElements>
+      </bpmn:messageEventDefinition>
+    </bpmn:endEvent>
+    <bpmn:subProcess id="Activity_11kj1fn" name="Kundenzufriedenheitsabfrageprozess" camunda:asyncBefore="true">
+      <bpmn:extensionElements />
       <bpmn:incoming>Flow_0i75lzv</bpmn:incoming>
       <bpmn:outgoing>Flow_1n4br28</bpmn:outgoing>
       <bpmn:startEvent id="Event_0winx3w">
         <bpmn:outgoing>Flow_0w41yaz</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:sendTask id="Task_VertragUebermitteln" name="Vertrag an Kunden übermitteln" camunda:delegateExpression="${instituteMessagingServiceDelegate.sendMessage(execution, best_contract)}">
+      <bpmn:sendTask id="Task_VertragUebermitteln" name="Vertrag an Kunden übermitteln">
+        <bpmn:extensionElements>
+          <camunda:connector>
+            <camunda:inputOutput>
+              <camunda:inputParameter name="url">http://broker:8161/api/message/customerConfirmation?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="method">POST</camunda:inputParameter>
+              <camunda:inputParameter name="payload">
+                <camunda:script scriptFormat="groovy">def confirmationId = execution.getVariable("confirmationId")
+
+def contract = execution.getVariable("selectedContract")
+return groovy.json.JsonOutput.toJson([confirmationId: confirmationId, contract: selectedContract])</camunda:script>
+              </camunda:inputParameter>
+              <camunda:inputParameter name="headers">
+                <camunda:map>
+                  <camunda:entry key="Content-Type">application/json</camunda:entry>
+                  <camunda:entry key="Authorization">Basic YWRtaW46YWRtaW4=</camunda:entry>
+                </camunda:map>
+              </camunda:inputParameter>
+            </camunda:inputOutput>
+            <camunda:connectorId>http-connector</camunda:connectorId>
+          </camunda:connector>
+          <camunda:executionListener event="start">
+            <camunda:script scriptFormat="groovy">import java.util.UUID
+
+execution.setVariable("confirmationId", UUID.randomUUID().toString())
+execution.setVariable("continuation", false)</camunda:script>
+          </camunda:executionListener>
+        </bpmn:extensionElements>
         <bpmn:incoming>Flow_0w41yaz</bpmn:incoming>
         <bpmn:outgoing>Flow_12i7jil</bpmn:outgoing>
       </bpmn:sendTask>
@@ -348,11 +495,12 @@ execution.setVariable("negotiable", negotiable)</camunda:script>
       </bpmn:eventBasedGateway>
       <bpmn:endEvent id="Event_1atees0" name="Anderer Vertrag muss geprüft werden">
         <bpmn:incoming>Flow_1ypcpou</bpmn:incoming>
-        <bpmn:escalationEventDefinition id="EscalationEventDefinition_0fl6daf" escalationRef="Escalation_2vnk9q9" />
+        <bpmn:escalationEventDefinition id="EscalationEventDefinition_0fl6daf" escalationRef="Escalation_1i3pv3l" />
       </bpmn:endEvent>
       <bpmn:endEvent id="Event_0kcwwaf" name="Kundenabbruch">
         <bpmn:incoming>Flow_0bc5jhw</bpmn:incoming>
-        <bpmn:errorEventDefinition id="ErrorEventDefinition_1ov3nx1" errorRef="Error_0fidfeo" />
+        <bpmn:incoming>Flow_0fdfq10</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDefinition_1ov3nx1" errorRef="Error_1mehv6g" />
       </bpmn:endEvent>
       <bpmn:intermediateCatchEvent id="Event_0dk396i" name="Vertrag akzeptiert">
         <bpmn:incoming>Flow_15sbd9l</bpmn:incoming>
@@ -365,581 +513,685 @@ execution.setVariable("negotiable", negotiable)</camunda:script>
       </bpmn:endEvent>
       <bpmn:sequenceFlow id="Flow_0tnp08q" sourceRef="Event_0dk396i" targetRef="Event_16tg6fy" />
       <bpmn:exclusiveGateway id="Gateway_0lj1aqq" name="Ist eine Option verfügbar/erwünscht">
-        <bpmn:incoming>Flow_0whx7yl</bpmn:incoming>
+        <bpmn:incoming>Flow_1j70yuv</bpmn:incoming>
         <bpmn:outgoing>Flow_1ypcpou</bpmn:outgoing>
         <bpmn:outgoing>Flow_0bc5jhw</bpmn:outgoing>
-        <bpmn:outgoing>Flow_0e3z2jl</bpmn:outgoing>
+        <bpmn:outgoing>Flow_19z1suu</bpmn:outgoing>
       </bpmn:exclusiveGateway>
       <bpmn:sequenceFlow id="Flow_1ypcpou" name="Ja" sourceRef="Gateway_0lj1aqq" targetRef="Event_1atees0">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${continue == true &amp;&amp; contractCount&gt; 0}</bpmn:conditionExpression>
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${continuation == true &amp;&amp; contractCount &gt; 0}</bpmn:conditionExpression>
       </bpmn:sequenceFlow>
       <bpmn:sequenceFlow id="Flow_0bc5jhw" name="Nicht erwünscht" sourceRef="Gateway_0lj1aqq" targetRef="Event_0kcwwaf">
-        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${continue == false}</bpmn:conditionExpression>
+        <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${continuation == false}</bpmn:conditionExpression>
       </bpmn:sequenceFlow>
       <bpmn:intermediateCatchEvent id="Event_0dw3cce" name="Vertrag nicht akzeptiert">
+        <bpmn:extensionElements />
         <bpmn:incoming>Flow_0xd3huy</bpmn:incoming>
-        <bpmn:outgoing>Flow_0er7d67</bpmn:outgoing>
-        <bpmn:messageEventDefinition id="MessageEventDefinition_08hj3py" messageRef="Message_2ut08in" />
+        <bpmn:outgoing>Flow_1ltya0q</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_08hj3py" messageRef="Message_1l9a7un" />
       </bpmn:intermediateCatchEvent>
       <bpmn:sequenceFlow id="Flow_0xd3huy" sourceRef="Gateway_1yvs4pk" targetRef="Event_0dw3cce" />
-      <bpmn:sequenceFlow id="Flow_0er7d67" sourceRef="Event_0dw3cce" targetRef="Activity_0j0h55z" />
-      <bpmn:sequenceFlow id="Flow_0whx7yl" sourceRef="Activity_0j0h55z" targetRef="Gateway_0lj1aqq" />
-      <bpmn:serviceTask id="Activity_0j0h55z" name="Absage auswerten">
-        <bpmn:extensionElements>
-          <camunda:connector>
-            <camunda:inputOutput>
-              <camunda:inputParameter name="url" />
-              <camunda:inputParameter name="method">GET</camunda:inputParameter>
-              <camunda:outputParameter name="continue">${response}</camunda:outputParameter>
-            </camunda:inputOutput>
-            <camunda:connectorId>EvaluateRefusal</camunda:connectorId>
-          </camunda:connector>
-        </bpmn:extensionElements>
-        <bpmn:incoming>Flow_0er7d67</bpmn:incoming>
-        <bpmn:outgoing>Flow_0whx7yl</bpmn:outgoing>
-      </bpmn:serviceTask>
-      <bpmn:sequenceFlow id="Flow_0e3z2jl" name="Nicht verfügbar" sourceRef="Gateway_0lj1aqq" targetRef="Event_1i975nq">
+      <bpmn:sequenceFlow id="Flow_19z1suu" name="Nicht verfügbar" sourceRef="Gateway_0lj1aqq" targetRef="Event_00fiz27">
         <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${contractCount == 0}</bpmn:conditionExpression>
       </bpmn:sequenceFlow>
-      <bpmn:endEvent id="Event_1i975nq" name="Systemabbruch">
-        <bpmn:incoming>Flow_0e3z2jl</bpmn:incoming>
-        <bpmn:errorEventDefinition id="ErrorEventDefinition_12ak7bn" errorRef="Error_0n52owh" />
+      <bpmn:endEvent id="Event_00fiz27" name="Systemabbruch">
+        <bpmn:incoming>Flow_19z1suu</bpmn:incoming>
+        <bpmn:errorEventDefinition id="ErrorEventDefinition_0ixp4vo" errorRef="Error_1vak16m" />
       </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1ltya0q" sourceRef="Event_0dw3cce" targetRef="Activity_1oxrasx" />
+      <bpmn:sequenceFlow id="Flow_1j70yuv" sourceRef="Activity_1oxrasx" targetRef="Gateway_0lj1aqq" />
+      <bpmn:scriptTask id="Activity_1oxrasx" name="Verträge aktualisieren" scriptFormat="groovy" camunda:resultVariable="">
+        <bpmn:incoming>Flow_1ltya0q</bpmn:incoming>
+        <bpmn:outgoing>Flow_1j70yuv</bpmn:outgoing>
+        <bpmn:script>import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+def contractsJson = execution.getVariable("contractsJson")
+def selectedContract = execution.getVariable("selectedContract")
+def selected = execution.getVariable("selected")
+
+
+def slurper = new JsonSlurper()
+def contracts = slurper.parseText(contractsJson) as List
+
+
+contracts.removeAll { it.lender == selected }
+
+def count = execution.getVariable("contractCount")
+execution.setVariable("contractCount", count - 1)
+execution.setVariable("selectedContract", null)
+execution.setVariable("selected", null)</bpmn:script>
+      </bpmn:scriptTask>
+      <bpmn:boundaryEvent id="Event_0wrziav" name="max. 14 Tage Wartezeit" attachedToRef="Task_VertragUebermitteln">
+        <bpmn:outgoing>Flow_0fdfq10</bpmn:outgoing>
+        <bpmn:timerEventDefinition id="TimerEventDefinition_15txjwv">
+          <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">P14D</bpmn:timeDuration>
+        </bpmn:timerEventDefinition>
+      </bpmn:boundaryEvent>
+      <bpmn:sequenceFlow id="Flow_0fdfq10" sourceRef="Event_0wrziav" targetRef="Event_0kcwwaf" />
     </bpmn:subProcess>
+    <bpmn:boundaryEvent id="Event_1ngk50d" name="Kundenabbruch" attachedToRef="Activity_11kj1fn">
+      <bpmn:outgoing>Flow_0mhg8va</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0mwn7za" errorRef="Error_1mehv6g" camunda:errorCodeVariable="errorCode" camunda:errorMessageVariable="errorMessage" />
+    </bpmn:boundaryEvent>
     <bpmn:boundaryEvent id="Event_1n09qc2" name="Anderer Vertrag muss geprüft werden" attachedToRef="Activity_11kj1fn">
       <bpmn:outgoing>Flow_1dx2rxp</bpmn:outgoing>
-      <bpmn:escalationEventDefinition id="EscalationEventDefinition_1m5a8g8" escalationRef="Escalation_2vnk9q9" />
+      <bpmn:escalationEventDefinition id="EscalationEventDefinition_1m5a8g8" escalationRef="Escalation_1i3pv3l" camunda:escalationCodeVariable="" />
     </bpmn:boundaryEvent>
-    <bpmn:boundaryEvent id="Event_1rqx03k" name="Kundenabbruch" attachedToRef="Activity_11kj1fn">
+    <bpmn:boundaryEvent id="Event_1rqx03k" name="Systemabbruch" attachedToRef="Activity_11kj1fn">
       <bpmn:outgoing>Flow_1n9fqhu</bpmn:outgoing>
-      <bpmn:errorEventDefinition id="ErrorEventDefinition_0iryt3z" errorRef="Error_0fidfeo" camunda:errorCodeVariable="abortMessage" camunda:errorMessageVariable="abortMessage" />
-    </bpmn:boundaryEvent>
-    <bpmn:boundaryEvent id="Event_1n04ymb" name="Systemabbruch" attachedToRef="Activity_11kj1fn">
-      <bpmn:outgoing>Flow_1d0ffov</bpmn:outgoing>
-      <bpmn:errorEventDefinition id="ErrorEventDefinition_0vyctry" errorRef="Error_0n52owh" camunda:errorCodeVariable="abortMessage" camunda:errorMessageVariable="abortMessage" />
+      <bpmn:errorEventDefinition id="ErrorEventDefinition_0iryt3z" errorRef="Error_1vak16m" camunda:errorCodeVariable="errorCode" camunda:errorMessageVariable="errorMessage" />
     </bpmn:boundaryEvent>
     <bpmn:sequenceFlow id="Flow_0g7awxg" sourceRef="StartEvent_AngebotGenehmigt" targetRef="Task_VertragEntwurfErstellen" />
     <bpmn:sequenceFlow id="Flow_0bilnvn" sourceRef="Task_VertragEntwurfErstellen" targetRef="Activity_0zg1cnf" />
-    <bpmn:sequenceFlow id="Flow_0h44uok" sourceRef="Activity_0zg1cnf" targetRef="Gateway_0kxpfc0" />
-    <bpmn:sequenceFlow id="Flow_1b02ybd" sourceRef="Activity_0q7w24c" targetRef="Activity_1pwxx67" />
-    <bpmn:sequenceFlow id="Flow_19p6ymb" sourceRef="Activity_1pwxx67" targetRef="Activity_0bfj1uq" />
-    <bpmn:sequenceFlow id="Flow_0z4ihyw" name="Ja" sourceRef="Gateway_0kxpfc0" targetRef="Activity_0q7w24c">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${instituteCount &gt; 0}</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_05h39a6" sourceRef="Activity_0zg1cnf" targetRef="Gateway_0onudan" />
+    <bpmn:sequenceFlow id="Flow_1qpvbqs" sourceRef="Activity_0q7w24c" targetRef="Activity_0vqciv7" />
+    <bpmn:sequenceFlow id="Flow_1m7wbml" sourceRef="Activity_0vqciv7" targetRef="Gateway_060ybox" />
+    <bpmn:sequenceFlow id="Flow_0lv9r9b" name="Ja" sourceRef="Gateway_060ybox" targetRef="Activity_0bfj1uq">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${contractCount &gt; 0}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_051fm4r" name="Nein" sourceRef="Gateway_0kxpfc0" targetRef="Event_09w1015">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${instituteCount == 0}</bpmn:conditionExpression>
+    <bpmn:sequenceFlow id="Flow_0g37d52" name="Nein" sourceRef="Gateway_060ybox" targetRef="Event_09w1015">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="take">
+          <camunda:script scriptFormat="groovy">execution.setVariable("errorMessage", "No valid contracts found.")</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${contractCount == 0}</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
-    <bpmn:sequenceFlow id="Flow_1n9fqhu" sourceRef="Event_1rqx03k" targetRef="Event_09w1015" />
-    <bpmn:sequenceFlow id="Flow_1d0ffov" sourceRef="Event_1n04ymb" targetRef="Event_09w1015" />
     <bpmn:sequenceFlow id="Flow_1dx2rxp" sourceRef="Event_1n09qc2" targetRef="Activity_0bfj1uq" />
     <bpmn:sequenceFlow id="Flow_0i75lzv" sourceRef="Activity_0bfj1uq" targetRef="Activity_11kj1fn" />
+    <bpmn:sequenceFlow id="Flow_0fxi20g" name="Ja" sourceRef="Gateway_0onudan" targetRef="Activity_0q7w24c">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${instituteCount &gt; 0}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1gdcweh" name="Nein" sourceRef="Gateway_0onudan" targetRef="Event_09w1015">
+      <bpmn:extensionElements>
+        <camunda:executionListener event="take">
+          <camunda:script scriptFormat="groovy">execution.setVariable("errorMessage", "No suitable institutes found.")</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${instituteCount == 0}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1n4br28" sourceRef="Activity_11kj1fn" targetRef="Event_1itdobe" />
+    <bpmn:sequenceFlow id="Flow_1n9fqhu" sourceRef="Event_1rqx03k" targetRef="Event_09w1015" />
+    <bpmn:sequenceFlow id="Flow_0mhg8va" sourceRef="Event_1ngk50d" targetRef="Event_09w1015" />
+    <bpmn:userTask id="Activity_0bfj1uq" name="Besten Vertrag aussuchen">
+      <bpmn:extensionElements>
+        <camunda:formData>
+          <camunda:formField id="contracts" label="Alle Verträge" type="string" defaultValue="${contractsJson}" />
+          <camunda:formField id="selected" label="Ausgewählter Darlehensgeber" type="string" defaultValue="" />
+        </camunda:formData>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
+execution.setVariable("contractsJson", JsonOutput.toJson(contracts))</camunda:script>
+        </camunda:executionListener>
+        <camunda:executionListener event="end">
+          <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
+
+def contractsJson = execution.getVariable("contractsJson")
+def selected = execution.getVariable("selected")
+
+def lenderTrim = selected.toString().trim()
+
+def slurper = new JsonSlurper()
+def parsed = slurper.parseText(contractsJson.toString())
+
+def contracts = (parsed instanceof Map &amp;&amp; parsed.contracts != null) ? parsed.contracts : parsed
+def contractList = new JsonSlurper().parseText(contracts )
+
+def matched = contractList.find { c -&gt;
+  c?.lender == lenderTrim
+}
+
+execution.setVariable("selectedContract", matched)</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1dx2rxp</bpmn:incoming>
+      <bpmn:incoming>Flow_0lv9r9b</bpmn:incoming>
+      <bpmn:outgoing>Flow_0i75lzv</bpmn:outgoing>
+    </bpmn:userTask>
   </bpmn:process>
-  <bpmn:message id="Message_2ut08in" name="Kundenabsagenachricht" />
+  <bpmn:message id="Message_2ut08in" name="Finanzinstitutzusagenachricht" />
   <bpmn:message id="Message_10uja6v" name="Kundenzusagenachricht" />
   <bpmn:message id="Message_3kplrul" name="Verhandlungserfolgsnachricht" />
   <bpmn:message id="Message_0cg6hjh" name="Abort" />
-  <bpmn:message id="Message_30917c1" name="Finanzinstitutzusagenachricht" />
-  <bpmn:message id="Message_08rot7r" name="Finanzinstitutabsagenachricht" />
-  <bpmn:escalation id="Escalation_2vnk9q9" name="Anderer Vertrag muss geprüft werden" escalationCode="NEW_CONTRACT_NEEDED" />
-  <bpmn:error id="Error_0fidfeo" name="Kundenabbruch" errorCode="CUSTOMER_ABORT" camunda:errorMessage="The customer aborted the process." />
-  <bpmn:error id="Error_0n52owh" name="Systemabbruch" errorCode="SYSTEM_ABORT" camunda:errorMessage="There are no more contracts to check, the financiation failed." />
-  <bpmn:message id="Message_2rhusr1" name="Stornierungsnachricht" />
+  <bpmn:message id="Message_1mt036q" name="Finanzinstitutzusagenachricht" />
+  <bpmn:message id="Message_2jkp78m" name="Finanzinstitutabsagenachricht" />
+  <bpmn:message id="Message_1vc8okh" name="Stornierungsnachricht" />
+  <bpmn:escalation id="Escalation_1i3pv3l" name="Anderer Vertrag muss geprüft werden" escalationCode="NEW_CONTRACT_NEEDED" />
+  <bpmn:error id="Error_1mehv6g" name="Kundenabbruch" errorCode="CUSTOMER_ABORT" camunda:errorMessage="The process was aborted due to reasons involving the customer." />
+  <bpmn:error id="Error_1vak16m" name="Systemabbruch" errorCode="SYSTEM_ABORT" camunda:errorMessage="There are no more contracts to check, the financiation failed." />
+  <bpmn:error id="Error_0uls86b" name="Error_02lu4rf" />
+  <bpmn:message id="Message_1l9a7un" name="Kundenabsagenachricht" />
+  <bpmn:message id="Message_0o2m7hp" name="Finanzierung&#38;Vertrag abschließen starten" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_Finanzierung">
     <bpmndi:BPMNPlane id="BPMNPlane_Finanzierung" bpmnElement="Collaboration_FinanzierungVertrag">
       <bpmndi:BPMNShape id="Participant_Haendler_di" bpmnElement="Participant_Haendler" isHorizontal="true">
-        <dc:Bounds x="160" y="290" width="3100" height="1270" />
+        <dc:Bounds x="160" y="380" width="3100" height="1300" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1w5258k_di" bpmnElement="Lane_1w5258k" isHorizontal="true">
-        <dc:Bounds x="190" y="890" width="3070" height="670" />
+        <dc:Bounds x="190" y="1010" width="3070" height="670" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1vj3zkl_di" bpmnElement="Lane_1vj3zkl" isHorizontal="true">
-        <dc:Bounds x="190" y="290" width="3070" height="600" />
+        <dc:Bounds x="190" y="380" width="3070" height="630" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="StartEvent_di" bpmnElement="StartEvent_AngebotGenehmigt">
-        <dc:Bounds x="252" y="612" width="36" height="36" />
+        <dc:Bounds x="252" y="732" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="226" y="655" width="89" height="40" />
+          <dc:Bounds x="226" y="775" width="89" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Task1_di" bpmnElement="Task_VertragEntwurfErstellen">
-        <dc:Bounds x="340" y="590" width="140" height="80" />
+        <dc:Bounds x="340" y="710" width="140" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_126fzs8_di" bpmnElement="Activity_0zg1cnf">
-        <dc:Bounds x="550" y="590" width="100" height="80" />
+        <dc:Bounds x="550" y="710" width="100" height="80" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0carrz6_di" bpmnElement="Activity_1pwxx67">
-        <dc:Bounds x="1960" y="1145" width="100" height="80" />
+      <bpmndi:BPMNShape id="Activity_0xuaqa7_di" bpmnElement="Activity_0vqciv7">
+        <dc:Bounds x="1970" y="1440" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_060ybox_di" bpmnElement="Gateway_060ybox" isMarkerVisible="true">
+        <dc:Bounds x="1995" y="1295" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1907" y="1313" width="86" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0onudan_di" bpmnElement="Gateway_0onudan" isMarkerVisible="true">
+        <dc:Bounds x="725" y="725" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="707" y="688" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1b57cld_di" bpmnElement="DataObjectReference_1b57cld">
+        <dc:Bounds x="392" y="515" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="382" y="486" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataObjectReference_09p224h_di" bpmnElement="DataObjectReference_09p224h">
-        <dc:Bounds x="1302" y="415" width="36" height="50" />
+        <dc:Bounds x="1222" y="515" width="36" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1284" y="378" width="71" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_0kxpfc0_di" bpmnElement="Gateway_0kxpfc0" isMarkerVisible="true">
-        <dc:Bounds x="695" y="605" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="677" y="575" width="86" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1yomswr_di" bpmnElement="Event_09w1015">
-        <dc:Bounds x="3192" y="832" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="3127" y="856" width="65" height="27" />
+          <dc:Bounds x="1204" y="486" width="71" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1kyw6w2_di" bpmnElement="Activity_0bfj1uq">
-        <dc:Bounds x="2110" y="1145" width="100" height="80" />
+        <dc:Bounds x="1970" y="1110" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q7w24c_di" bpmnElement="Activity_0q7w24c" isExpanded="true">
-        <dc:Bounds x="760" y="940" width="1130" height="490" />
+        <dc:Bounds x="760" y="1060" width="1130" height="490" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_153og42_di" bpmnElement="Task_3">
-        <dc:Bounds x="1020" y="1020" width="100" height="80" />
+        <dc:Bounds x="1160" y="1140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0r0awcq_di" bpmnElement="Event_0r0awcq">
-        <dc:Bounds x="792" y="1042" width="36" height="36" />
+        <dc:Bounds x="792" y="1162" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="771" y="1085" width="78" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_02ndvga_di" bpmnElement="Event_02ndvga">
-        <dc:Bounds x="1292" y="1042" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1270" y="1023" width="79" height="14" />
+          <dc:Bounds x="771" y="1205" width="78" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0v1i68d_di" bpmnElement="Activity_1ha19e0">
-        <dc:Bounds x="1530" y="1020" width="100" height="80" />
+        <dc:Bounds x="1690" y="1140" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1a0u9zf_di" bpmnElement="Gateway_0581kik">
-        <dc:Bounds x="1185" y="1035" width="50" height="50" />
+        <dc:Bounds x="1295" y="1155" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0k6ofyh_di" bpmnElement="Activity_1oc1jf0">
-        <dc:Bounds x="1070" y="1282" width="100" height="80" />
+        <dc:Bounds x="1190" y="1402" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_01sk0fh_di" bpmnElement="Event_01sk0fh">
-        <dc:Bounds x="1772" y="1344" width="36" height="36" />
+        <dc:Bounds x="1802" y="1461" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1760" y="1387" width="63" height="27" />
+          <dc:Bounds x="1786" y="1504" width="70" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_16dzeh7_di" bpmnElement="Activity_1n07ftt">
-        <dc:Bounds x="860" y="1020" width="100" height="80" />
+        <dc:Bounds x="900" y="1140" width="100" height="80" />
         <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0kwt43o_di" bpmnElement="Event_0kwt43o">
-        <dc:Bounds x="1242" y="1152" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1220" y="1133" width="80" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0jkppa7_di" bpmnElement="Gateway_0jkppa7" isMarkerVisible="true">
-        <dc:Bounds x="1485" y="1215" width="50" height="50" />
+        <dc:Bounds x="1625" y="1335" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1535" y="1226" width="70" height="27" />
+          <dc:Bounds x="1675" y="1346" width="70" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1mwvefo_di" bpmnElement="Activity_0wk4eqi">
-        <dc:Bounds x="1350" y="1130" width="100" height="80" />
-        <bpmndi:BPMNLabel />
+      <bpmndi:BPMNShape id="Event_0kwt43o_di" bpmnElement="Event_0kwt43o">
+        <dc:Bounds x="1382" y="1272" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1360" y="1253" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_02ndvga_di" bpmnElement="Event_02ndvga">
+        <dc:Bounds x="1482" y="1162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1460" y="1143" width="79" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_08pir3f_di" bpmnElement="Event_14mol81">
-        <dc:Bounds x="1102" y="1082" width="36" height="36" />
+        <dc:Bounds x="1242" y="1202" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1140" y="1106" width="60" height="27" />
+          <dc:Bounds x="1280" y="1226" width="60" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_19a0zj3_di" bpmnElement="Flow_19a0zj3">
-        <di:waypoint x="1120" y="1060" />
-        <di:waypoint x="1185" y="1060" />
+        <di:waypoint x="1260" y="1180" />
+        <di:waypoint x="1295" y="1180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0t7pql0_di" bpmnElement="Flow_0t7pql0">
-        <di:waypoint x="1235" y="1060" />
-        <di:waypoint x="1292" y="1060" />
+        <di:waypoint x="1345" y="1180" />
+        <di:waypoint x="1482" y="1180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1496str_di" bpmnElement="Flow_1496str">
-        <di:waypoint x="1328" y="1060" />
-        <di:waypoint x="1530" y="1060" />
+        <di:waypoint x="1518" y="1180" />
+        <di:waypoint x="1690" y="1180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_01hclge_di" bpmnElement="Flow_01hclge">
-        <di:waypoint x="1120" y="1118" />
-        <di:waypoint x="1120" y="1282" />
-        <di:waypoint x="1120" y="1282" />
+        <di:waypoint x="1260" y="1238" />
+        <di:waypoint x="1259" y="1402" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_19razzp_di" bpmnElement="Flow_19razzp">
-        <di:waypoint x="828" y="1060" />
-        <di:waypoint x="860" y="1060" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1odyigz_di" bpmnElement="Flow_1odyigz">
-        <di:waypoint x="960" y="1060" />
-        <di:waypoint x="1020" y="1060" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0c7ca9l_di" bpmnElement="Flow_0c7ca9l">
-        <di:waypoint x="1210" y="1085" />
-        <di:waypoint x="1210" y="1170" />
-        <di:waypoint x="1242" y="1170" />
+        <di:waypoint x="828" y="1180" />
+        <di:waypoint x="900" y="1180" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1xr4ulr_di" bpmnElement="Flow_1xr4ulr">
-        <di:waypoint x="1510" y="1265" />
-        <di:waypoint x="1510" y="1322" />
-        <di:waypoint x="1170" y="1322" />
+        <di:waypoint x="1650" y="1385" />
+        <di:waypoint x="1650" y="1442" />
+        <di:waypoint x="1290" y="1442" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1514" y="1261" width="23" height="14" />
+          <dc:Bounds x="1654" y="1381" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0785irc_di" bpmnElement="Flow_0785irc">
-        <di:waypoint x="1485" y="1240" />
-        <di:waypoint x="910" y="1240" />
-        <di:waypoint x="910" y="1100" />
+        <di:waypoint x="1625" y="1360" />
+        <di:waypoint x="950" y="1360" />
+        <di:waypoint x="950" y="1220" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1474" y="1222" width="12" height="14" />
+          <dc:Bounds x="1613" y="1342" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0o7hpac_di" bpmnElement="Flow_0o7hpac">
-        <di:waypoint x="1450" y="1170" />
-        <di:waypoint x="1510" y="1170" />
-        <di:waypoint x="1510" y="1215" />
+      <bpmndi:BPMNEdge id="Flow_0c7ca9l_di" bpmnElement="Flow_0c7ca9l">
+        <di:waypoint x="1320" y="1205" />
+        <di:waypoint x="1320" y="1290" />
+        <di:waypoint x="1382" y="1290" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_06kiz6m_di" bpmnElement="Flow_06kiz6m">
-        <di:waypoint x="1278" y="1170" />
-        <di:waypoint x="1350" y="1170" />
+      <bpmndi:BPMNEdge id="Flow_08173i5_di" bpmnElement="Flow_08173i5">
+        <di:waypoint x="1790" y="1180" />
+        <di:waypoint x="1820" y="1180" />
+        <di:waypoint x="1820" y="1461" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1ra26d6_di" bpmnElement="Flow_1ra26d6">
-        <di:waypoint x="1160" y="1362" />
-        <di:waypoint x="1772" y="1362" />
+      <bpmndi:BPMNEdge id="Flow_0ngdvb3_di" bpmnElement="Flow_0ngdvb3">
+        <di:waypoint x="1287" y="1479" />
+        <di:waypoint x="1802" y="1479" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0b8fkyo_di" bpmnElement="Flow_0b8fkyo">
-        <di:waypoint x="1630" y="1060" />
-        <di:waypoint x="1790" y="1060" />
-        <di:waypoint x="1790" y="1344" />
+      <bpmndi:BPMNEdge id="Flow_0alvsb5_di" bpmnElement="Flow_0alvsb5">
+        <di:waypoint x="1000" y="1180" />
+        <di:waypoint x="1160" y="1180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0o9739b_di" bpmnElement="Flow_0o9739b">
+        <di:waypoint x="1418" y="1290" />
+        <di:waypoint x="1650" y="1290" />
+        <di:waypoint x="1650" y="1335" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Event_0ffaimd_di" bpmnElement="Event_1itdobe">
-        <dc:Bounds x="3102" y="592" width="36" height="36" />
+        <dc:Bounds x="3102" y="712" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3079" y="635" width="83" height="53" />
+          <dc:Bounds x="3079" y="755" width="83" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1yomswr_di" bpmnElement="Event_09w1015">
+        <dc:Bounds x="3182" y="952" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="3117" y="976" width="65" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_11kj1fn_di" bpmnElement="Activity_11kj1fn" isExpanded="true">
-        <dc:Bounds x="2210" y="330" width="800" height="440" />
+        <dc:Bounds x="2110" y="440" width="800" height="440" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0winx3w_di" bpmnElement="Event_0winx3w">
-        <dc:Bounds x="2242" y="402" width="36" height="36" />
+        <dc:Bounds x="2142" y="512" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1cehnds_di" bpmnElement="Task_VertragUebermitteln">
-        <dc:Bounds x="2310" y="380" width="100" height="80" />
+        <dc:Bounds x="2210" y="490" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_1u9dctz_di" bpmnElement="Gateway_1yvs4pk">
-        <dc:Bounds x="2445" y="395" width="50" height="50" />
+        <dc:Bounds x="2345" y="505" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1gtzial_di" bpmnElement="Event_1atees0">
-        <dc:Bounds x="2872" y="452" width="36" height="36" />
+        <dc:Bounds x="2772" y="562" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2852" y="495" width="77" height="40" />
+          <dc:Bounds x="2752" y="605" width="77" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0k4e3rt_di" bpmnElement="Event_0kcwwaf">
+        <dc:Bounds x="2772" y="652" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2751" y="695" width="78" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0dk396i_di" bpmnElement="Event_0dk396i">
-        <dc:Bounds x="2612" y="352" width="36" height="36" />
+        <dc:Bounds x="2512" y="462" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2587" y="395" width="87" height="14" />
+          <dc:Bounds x="2487" y="505" width="87" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_16tg6fy_di" bpmnElement="Event_16tg6fy">
-        <dc:Bounds x="2872" y="352" width="36" height="36" />
+        <dc:Bounds x="2772" y="462" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2876" y="395" width="29" height="14" />
+          <dc:Bounds x="2776" y="505" width="29" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Gateway_0lj1aqq_di" bpmnElement="Gateway_0lj1aqq" isMarkerVisible="true">
-        <dc:Bounds x="2675" y="445" width="50" height="50" />
+        <dc:Bounds x="2575" y="555" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2673" y="410" width="85" height="40" />
+          <dc:Bounds x="2573" y="520" width="85" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0dw3cce_di" bpmnElement="Event_0dw3cce">
-        <dc:Bounds x="2502" y="452" width="36" height="36" />
+        <dc:Bounds x="2392" y="562" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2489" y="495" width="62" height="27" />
+          <dc:Bounds x="2379" y="605" width="62" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1vy60g6_di" bpmnElement="Activity_0j0h55z">
-        <dc:Bounds x="2560" y="430" width="100" height="80" />
+      <bpmndi:BPMNShape id="Event_1l99xie_di" bpmnElement="Event_00fiz27">
+        <dc:Bounds x="2772" y="742" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2752" y="785" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_07etp21_di" bpmnElement="Activity_1oxrasx">
+        <dc:Bounds x="2460" y="540" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0k4e3rt_di" bpmnElement="Event_0kcwwaf">
-        <dc:Bounds x="2872" y="542" width="36" height="36" />
+      <bpmndi:BPMNShape id="Event_1n9v7km_di" bpmnElement="Event_0wrziav">
+        <dc:Bounds x="2292" y="552" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2851" y="585" width="78" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1h6v3zd_di" bpmnElement="Event_1i975nq">
-        <dc:Bounds x="2872" y="642" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2852" y="685" width="77" height="14" />
+          <dc:Bounds x="2227" y="586" width="66" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0w41yaz_di" bpmnElement="Flow_0w41yaz">
-        <di:waypoint x="2278" y="420" />
-        <di:waypoint x="2310" y="420" />
+        <di:waypoint x="2178" y="530" />
+        <di:waypoint x="2210" y="530" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_12i7jil_di" bpmnElement="Flow_12i7jil">
-        <di:waypoint x="2410" y="420" />
-        <di:waypoint x="2445" y="420" />
+        <di:waypoint x="2310" y="530" />
+        <di:waypoint x="2345" y="530" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_15sbd9l_di" bpmnElement="Flow_15sbd9l">
-        <di:waypoint x="2470" y="395" />
-        <di:waypoint x="2470" y="370" />
-        <di:waypoint x="2612" y="370" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0xd3huy_di" bpmnElement="Flow_0xd3huy">
-        <di:waypoint x="2470" y="445" />
-        <di:waypoint x="2470" y="470" />
-        <di:waypoint x="2502" y="470" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1ypcpou_di" bpmnElement="Flow_1ypcpou">
-        <di:waypoint x="2725" y="470" />
-        <di:waypoint x="2872" y="470" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2724" y="452" width="12" height="14" />
-        </bpmndi:BPMNLabel>
+        <di:waypoint x="2370" y="505" />
+        <di:waypoint x="2370" y="480" />
+        <di:waypoint x="2512" y="480" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0tnp08q_di" bpmnElement="Flow_0tnp08q">
-        <di:waypoint x="2648" y="370" />
-        <di:waypoint x="2872" y="370" />
+        <di:waypoint x="2548" y="480" />
+        <di:waypoint x="2772" y="480" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0whx7yl_di" bpmnElement="Flow_0whx7yl">
-        <di:waypoint x="2660" y="470" />
-        <di:waypoint x="2675" y="470" />
+      <bpmndi:BPMNEdge id="Flow_1ypcpou_di" bpmnElement="Flow_1ypcpou">
+        <di:waypoint x="2625" y="580" />
+        <di:waypoint x="2772" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2624" y="562" width="12" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0bc5jhw_di" bpmnElement="Flow_0bc5jhw">
-        <di:waypoint x="2700" y="495" />
-        <di:waypoint x="2700" y="560" />
-        <di:waypoint x="2872" y="560" />
+        <di:waypoint x="2600" y="605" />
+        <di:waypoint x="2600" y="670" />
+        <di:waypoint x="2772" y="670" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2710" y="543" width="80" height="14" />
+          <dc:Bounds x="2610" y="643" width="80" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0e3z2jl_di" bpmnElement="Flow_0e3z2jl">
-        <di:waypoint x="2700" y="495" />
-        <di:waypoint x="2700" y="660" />
-        <di:waypoint x="2872" y="660" />
+      <bpmndi:BPMNEdge id="Flow_0xd3huy_di" bpmnElement="Flow_0xd3huy">
+        <di:waypoint x="2370" y="555" />
+        <di:waypoint x="2370" y="580" />
+        <di:waypoint x="2392" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19z1suu_di" bpmnElement="Flow_19z1suu">
+        <di:waypoint x="2600" y="605" />
+        <di:waypoint x="2600" y="760" />
+        <di:waypoint x="2772" y="760" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2712" y="643" width="76" height="14" />
+          <dc:Bounds x="2612" y="733" width="76" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0er7d67_di" bpmnElement="Flow_0er7d67">
-        <di:waypoint x="2538" y="470" />
-        <di:waypoint x="2560" y="470" />
+      <bpmndi:BPMNEdge id="Flow_1ltya0q_di" bpmnElement="Flow_1ltya0q">
+        <di:waypoint x="2428" y="580" />
+        <di:waypoint x="2460" y="580" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Event_1tqunnf_di" bpmnElement="Event_1n09qc2">
-        <dc:Bounds x="2572" y="752" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="2601" y="786" width="77" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1j70yuv_di" bpmnElement="Flow_1j70yuv">
+        <di:waypoint x="2560" y="580" />
+        <di:waypoint x="2575" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fdfq10_di" bpmnElement="Flow_0fdfq10">
+        <di:waypoint x="2310" y="588" />
+        <di:waypoint x="2310" y="680" />
+        <di:waypoint x="2775" y="680" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Event_0rto42h_di" bpmnElement="Event_1rqx03k">
-        <dc:Bounds x="2732" y="752" width="36" height="36" />
+        <dc:Bounds x="2892" y="862" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2761" y="795" width="78" height="14" />
+          <dc:Bounds x="2921" y="903" width="77" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1nzjser_di" bpmnElement="Event_1n04ymb">
-        <dc:Bounds x="2882" y="752" width="36" height="36" />
+      <bpmndi:BPMNShape id="Event_1tqunnf_di" bpmnElement="Event_1n09qc2">
+        <dc:Bounds x="2532" y="862" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2911" y="795" width="77" height="14" />
+          <dc:Bounds x="2561" y="896" width="77" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1m2cde9_di" bpmnElement="Event_1ngk50d">
+        <dc:Bounds x="2722" y="862" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2752" y="903" width="78" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_0g7awxg_di" bpmnElement="Flow_0g7awxg">
-        <di:waypoint x="288" y="630" />
-        <di:waypoint x="340" y="630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1n4br28_di" bpmnElement="Flow_1n4br28">
-        <di:waypoint x="3010" y="610" />
-        <di:waypoint x="3102" y="610" />
+        <di:waypoint x="288" y="750" />
+        <di:waypoint x="340" y="750" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0bilnvn_di" bpmnElement="Flow_0bilnvn">
-        <di:waypoint x="480" y="630" />
-        <di:waypoint x="550" y="630" />
+        <di:waypoint x="480" y="750" />
+        <di:waypoint x="550" y="750" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0i75lzv_di" bpmnElement="Flow_0i75lzv">
-        <di:waypoint x="2160" y="1145" />
-        <di:waypoint x="2160" y="420" />
-        <di:waypoint x="2210" y="420" />
+      <bpmndi:BPMNEdge id="Flow_05h39a6_di" bpmnElement="Flow_05h39a6">
+        <di:waypoint x="650" y="750" />
+        <di:waypoint x="725" y="750" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1qpvbqs_di" bpmnElement="Flow_1qpvbqs">
+        <di:waypoint x="1890" y="1480" />
+        <di:waypoint x="1970" y="1480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1m7wbml_di" bpmnElement="Flow_1m7wbml">
+        <di:waypoint x="2020" y="1440" />
+        <di:waypoint x="2020" y="1345" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0lv9r9b_di" bpmnElement="Flow_0lv9r9b">
+        <di:waypoint x="2020" y="1295" />
+        <di:waypoint x="2020" y="1190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2029" y="1271" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0g37d52_di" bpmnElement="Flow_0g37d52">
+        <di:waypoint x="2045" y="1320" />
+        <di:waypoint x="3200" y="1320" />
+        <di:waypoint x="3200" y="988" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="2048" y="1333" width="23" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1dx2rxp_di" bpmnElement="Flow_1dx2rxp">
-        <di:waypoint x="2590" y="788" />
-        <di:waypoint x="2590" y="1185" />
-        <di:waypoint x="2210" y="1185" />
+        <di:waypoint x="2550" y="898" />
+        <di:waypoint x="2550" y="1150" />
+        <di:waypoint x="2070" y="1150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0i75lzv_di" bpmnElement="Flow_0i75lzv">
+        <di:waypoint x="2020" y="1110" />
+        <di:waypoint x="2020" y="560" />
+        <di:waypoint x="2110" y="560" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0fxi20g_di" bpmnElement="Flow_0fxi20g">
+        <di:waypoint x="750" y="775" />
+        <di:waypoint x="750" y="1305" />
+        <di:waypoint x="760" y="1305" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="759" y="773" width="12" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1gdcweh_di" bpmnElement="Flow_1gdcweh">
+        <di:waypoint x="775" y="750" />
+        <di:waypoint x="1570" y="750" />
+        <di:waypoint x="1570" y="970" />
+        <di:waypoint x="3182" y="970" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="778" y="733" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1n4br28_di" bpmnElement="Flow_1n4br28">
+        <di:waypoint x="2910" y="730" />
+        <di:waypoint x="3102" y="730" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1n9fqhu_di" bpmnElement="Flow_1n9fqhu">
-        <di:waypoint x="2750" y="788" />
-        <di:waypoint x="2750" y="850" />
-        <di:waypoint x="3192" y="850" />
+        <di:waypoint x="2910" y="898" />
+        <di:waypoint x="2910" y="970" />
+        <di:waypoint x="3182" y="970" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1b02ybd_di" bpmnElement="Flow_1b02ybd">
-        <di:waypoint x="1890" y="1185" />
-        <di:waypoint x="1960" y="1185" />
+      <bpmndi:BPMNEdge id="Flow_0mhg8va_di" bpmnElement="Flow_0mhg8va">
+        <di:waypoint x="2740" y="898" />
+        <di:waypoint x="2740" y="970" />
+        <di:waypoint x="3182" y="970" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_19p6ymb_di" bpmnElement="Flow_19p6ymb">
-        <di:waypoint x="2060" y="1185" />
-        <di:waypoint x="2110" y="1185" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0h44uok_di" bpmnElement="Flow_0h44uok">
-        <di:waypoint x="650" y="630" />
-        <di:waypoint x="695" y="630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0z4ihyw_di" bpmnElement="Flow_0z4ihyw">
-        <di:waypoint x="720" y="655" />
-        <di:waypoint x="720" y="1180" />
-        <di:waypoint x="760" y="1180" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="729" y="663" width="12" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_051fm4r_di" bpmnElement="Flow_051fm4r">
-        <di:waypoint x="745" y="630" />
-        <di:waypoint x="1670" y="630" />
-        <di:waypoint x="1670" y="850" />
-        <di:waypoint x="3192" y="850" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="748" y="613" width="23" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1d0ffov_di" bpmnElement="Flow_1d0ffov">
-        <di:waypoint x="2900" y="788" />
-        <di:waypoint x="2900" y="850" />
-        <di:waypoint x="3192" y="850" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNShape id="Participant_App_di" bpmnElement="Participant_App" isHorizontal="true">
-        <dc:Bounds x="170" y="80" width="3100" height="40" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
-        <dc:Bounds x="170" y="150" width="3100" height="80" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataStoreReference_1wex357_di" bpmnElement="DataStoreReference_1wex357">
-        <dc:Bounds x="575" y="1605" width="50" height="50" />
+        <dc:Bounds x="575" y="1725" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="565" y="1662" width="71" height="27" />
+          <dc:Bounds x="565" y="1782" width="71" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataStoreReference_0ny36a7_di" bpmnElement="DataStoreReference_0ny36a7">
-        <dc:Bounds x="1715" y="1605" width="50" height="50" />
+        <dc:Bounds x="1715" y="1725" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1706" y="1662" width="68" height="14" />
+          <dc:Bounds x="1706" y="1782" width="68" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Kunde_di" bpmnElement="Participant_Kunde" isHorizontal="true">
+        <dc:Bounds x="160" y="210" width="3100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Participant_Finanzinstitut_di" bpmnElement="Participant_Finanzinstitut" isHorizontal="true">
-        <dc:Bounds x="160" y="1720" width="3100" height="80" />
+        <dc:Bounds x="160" y="1840" width="3100" height="80" />
         <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_App_di" bpmnElement="Participant_App" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="3100" height="40" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="TextAnnotation_1s7tm6b_di" bpmnElement="TextAnnotation_1s7tm6b">
-        <dc:Bounds x="1930" y="910" width="100" height="41" />
+        <dc:Bounds x="1930" y="1030" width="100" height="41" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_05gx377_di" bpmnElement="DataOutputAssociation_05gx377">
+        <di:waypoint x="280" y="735" />
+        <di:waypoint x="395" y="565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_1c0w26y_di" bpmnElement="DataInputAssociation_1c0w26y">
+        <di:waypoint x="410" y="565" />
+        <di:waypoint x="410" y="710" />
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_18szwnf_di" bpmnElement="DataInputAssociation_18szwnf">
-        <di:waypoint x="600" y="1605" />
-        <di:waypoint x="600" y="1250" />
-        <di:waypoint x="600" y="670" />
+        <di:waypoint x="600" y="1725" />
+        <di:waypoint x="600" y="1370" />
+        <di:waypoint x="600" y="790" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0wfky3g_di" bpmnElement="DataOutputAssociation_0wfky3g">
-        <di:waypoint x="600" y="590" />
-        <di:waypoint x="600" y="440" />
-        <di:waypoint x="1302" y="440" />
+        <di:waypoint x="600" y="710" />
+        <di:waypoint x="600" y="540" />
+        <di:waypoint x="1222" y="540" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_11cpe65_di" bpmnElement="DataInputAssociation_11cpe65">
+        <di:waypoint x="1765" y="1750" />
+        <di:waypoint x="2020" y="1750" />
+        <di:waypoint x="2020" y="1520" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_1bd8f60_di" bpmnElement="DataOutputAssociation_1bd8f60">
-        <di:waypoint x="1580" y="1100" />
-        <di:waypoint x="1580" y="1630" />
-        <di:waypoint x="1715" y="1630" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_1hghlvt_di" bpmnElement="DataInputAssociation_1hghlvt">
-        <di:waypoint x="625" y="1630" />
-        <di:waypoint x="1400" y="1630" />
-        <di:waypoint x="1400" y="1210" />
+        <di:waypoint x="1740" y="1220" />
+        <di:waypoint x="1740" y="1725" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_16p0lqz_di" bpmnElement="DataInputAssociation_16p0lqz">
-        <di:waypoint x="1320" y="465" />
-        <di:waypoint x="1320" y="940" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_0skzewn_di" bpmnElement="DataInputAssociation_0skzewn">
-        <di:waypoint x="1765" y="1630" />
-        <di:waypoint x="2010" y="1630" />
-        <di:waypoint x="2010" y="1230" />
+        <di:waypoint x="1240" y="565" />
+        <di:waypoint x="1240" y="1060" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0hzpun5_di" bpmnElement="Flow_0hzpun5">
         <di:waypoint x="270" y="120" />
-        <di:waypoint x="270" y="612" />
+        <di:waypoint x="270" y="732" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="175" y="130" width="89" height="40" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_079jary_di" bpmnElement="Flow_079jary">
-        <di:waypoint x="2360" y="380" />
-        <di:waypoint x="2360" y="230" />
+        <di:waypoint x="2260" y="490" />
+        <di:waypoint x="2260" y="290" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2267" y="234" width="86" height="27" />
+          <dc:Bounds x="2167" y="299" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1j5or32_di" bpmnElement="Flow_1j5or32">
-        <di:waypoint x="2630" y="230" />
-        <di:waypoint x="2630" y="352" />
+        <di:waypoint x="2530" y="290" />
+        <di:waypoint x="2530" y="462" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2637" y="234" width="86" height="27" />
+          <dc:Bounds x="2537" y="300" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_13ccs6y_di" bpmnElement="Flow_13ccs6y">
-        <di:waypoint x="3210" y="832" />
-        <di:waypoint x="3210" y="230" />
+        <di:waypoint x="3200" y="952" />
+        <di:waypoint x="3200" y="290" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3216" y="240" width="87" height="27" />
+          <dc:Bounds x="3206" y="303" width="87" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0k5o7n8_di" bpmnElement="Flow_0k5o7n8">
-        <di:waypoint x="3120" y="592" />
-        <di:waypoint x="3120" y="230" />
+        <di:waypoint x="3120" y="712" />
+        <di:waypoint x="3120" y="290" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="3027" y="240" width="86" height="27" />
+          <dc:Bounds x="3007" y="303" width="86" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0z5eu0b_di" bpmnElement="Flow_0z5eu0b">
-        <di:waypoint x="1050" y="1100" />
-        <di:waypoint x="1050" y="1720" />
+        <di:waypoint x="1190" y="1220" />
+        <di:waypoint x="1190" y="1840" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="959" y="1676" width="82" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0kt4802_di" bpmnElement="Flow_0kt4802">
-        <di:waypoint x="1260" y="1720" />
-        <di:waypoint x="1260" y="1188" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1168" y="1676" width="84" height="27" />
+          <dc:Bounds x="1099" y="1796" width="82" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_184yq8u_di" bpmnElement="Flow_184yq8u">
-        <di:waypoint x="1310" y="1720" />
-        <di:waypoint x="1310" y="1078" />
+        <di:waypoint x="1500" y="1840" />
+        <di:waypoint x="1500" y="1198" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1318" y="1676" width="83" height="27" />
+          <dc:Bounds x="1508" y="1796" width="83" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1efwho6_di" bpmnElement="Flow_1efwho6">
-        <di:waypoint x="2520" y="230" />
-        <di:waypoint x="2520" y="452" />
+        <di:waypoint x="2410" y="290" />
+        <di:waypoint x="2410" y="562" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="2426" y="234" width="87" height="27" />
+          <dc:Bounds x="2316" y="299" width="87" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0kt4802_di" bpmnElement="Flow_0kt4802">
+        <di:waypoint x="1400" y="1840" />
+        <di:waypoint x="1400" y="1308" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1308" y="1796" width="84" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_1jvx90f_di" bpmnElement="Association_1jvx90f">
-        <di:waypoint x="1890" y="962" />
-        <di:waypoint x="1930" y="945" />
+        <di:waypoint x="1890" y="1082" />
+        <di:waypoint x="1930" y="1065" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
