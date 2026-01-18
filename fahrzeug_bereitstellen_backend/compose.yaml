@@ -17,8 +17,8 @@ services:
       MYSQL_USER: user
       MYSQL_PASSWORD: password
       MYSQL_ROOT_PASSWORD: root_password
-    ports:
-      - "3306:3306"
+    expose:
+      - "3306"
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uuser", "-ppassword"]
       interval: 10s
@@ -29,8 +29,8 @@ services:
   fahrzeug_bereitstellen_quarkus:
     build: ./quarkus
     container_name: fahrzeug_bereitstellen_quarkus
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     depends_on:
       fahrzeug_bereitstellen_backend_db:
         condition: service_healthy
