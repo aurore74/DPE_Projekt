@@ -53,8 +53,6 @@ execution.setVariable("business_key", generatedKey)</camunda:script>
         <bpmn:targetRef>DataObjectReference_0r47q29</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:startEvent>
-    <bpmn:dataObjectReference id="DataObjectReference_fahrzeugpapiere" name="Fahrzeugpapiere" dataObjectRef="DataObject_0o91x6y" />
-    <bpmn:dataObject id="DataObject_0o91x6y" />
     <bpmn:subProcess id="Activity_19sy1vm">
       <bpmn:incoming>Flow_1f9jv11</bpmn:incoming>
       <bpmn:outgoing>Flow_0y8dvkt</bpmn:outgoing>
@@ -138,9 +136,6 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_0synik2</bpmn:incoming>
         <bpmn:outgoing>Flow_1u5np2j</bpmn:outgoing>
-        <bpmn:dataOutputAssociation id="DataOutputAssociation_0ay9bco">
-          <bpmn:targetRef>DataObjectReference_fahrzeugpapiere</bpmn:targetRef>
-        </bpmn:dataOutputAssociation>
       </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_1u5np2j" sourceRef="Activity_03usqiw" targetRef="Event_0ag75is" />
       <bpmn:manualTask id="Activity_0otgwai" name="Überarbeitung anfordern">
@@ -263,11 +258,6 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
     <bpmn:subProcess id="Activity_05tdw0u" name="Fahrzeug versenden">
       <bpmn:incoming>Flow_0htuvay</bpmn:incoming>
       <bpmn:outgoing>Flow_033ik2n</bpmn:outgoing>
-      <bpmn:property id="Property_1qr223h" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_11nj4fx">
-        <bpmn:sourceRef>DataObjectReference_fahrzeugpapiere</bpmn:sourceRef>
-        <bpmn:targetRef>Property_1qr223h</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
       <bpmn:startEvent id="Event_0m8xwp0">
         <bpmn:outgoing>Flow_1rx30e2</bpmn:outgoing>
       </bpmn:startEvent>
@@ -463,12 +453,6 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
         <dc:Bounds x="222" y="1102" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_11hm9yg_di" bpmnElement="DataObjectReference_fahrzeugpapiere">
-        <dc:Bounds x="1902" y="695" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1948" y="723" width="84" height="14" />
-        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_19sy1vm_di" bpmnElement="Activity_19sy1vm" isExpanded="true">
         <dc:Bounds x="380" y="980" width="1260" height="300" />
@@ -887,16 +871,6 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
       <bpmndi:BPMNEdge id="DataOutputAssociation_0brnt2l_di" bpmnElement="DataOutputAssociation_0brnt2l">
         <di:waypoint x="240" y="1102" />
         <di:waypoint x="240" y="1015" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataOutputAssociation_0ay9bco_di" bpmnElement="DataOutputAssociation_0ay9bco">
-        <di:waypoint x="1410" y="1062" />
-        <di:waypoint x="1922" y="880" />
-        <di:waypoint x="1922" y="745" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_11nj4fx_di" bpmnElement="DataInputAssociation_11nj4fx">
-        <di:waypoint x="1920" y="695" />
-        <di:waypoint x="1920" y="610" />
-        <di:waypoint x="1876" y="540" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_13kzj9z_di" bpmnElement="Flow_13kzj9z">
         <di:waypoint x="520" y="140" />

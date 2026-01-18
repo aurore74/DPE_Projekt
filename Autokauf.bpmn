@@ -74,6 +74,7 @@ Experten bezahlen</bpmn:text>
     <bpmn:sequenceFlow id="Flow_1go58ia" sourceRef="Activity_0jo8574" targetRef="Activity_0hm2x5l" />
     <bpmn:sequenceFlow id="Flow_1ebcakp" name="Ja" sourceRef="Gateway_1etkggr" targetRef="Activity_0jo8574" />
     <bpmn:intermediateCatchEvent id="Event_0u62u78" name="Modellvorschlag erhalten">
+      <bpmn:extensionElements />
       <bpmn:incoming>Flow_1tf6wgk</bpmn:incoming>
       <bpmn:outgoing>Flow_1t7vo65</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1q9wmdv" messageRef="Message_1qhrnl3" />
@@ -86,13 +87,7 @@ Experten bezahlen</bpmn:text>
         <camunda:in businessKey="${global_business_key}" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1go58ia</bpmn:incoming>
-      <bpmn:incoming>Flow_1isf5d6</bpmn:incoming>
       <bpmn:outgoing>Flow_13ylhsj</bpmn:outgoing>
-      <bpmn:property id="Property_015xhnl" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_0sp9328">
-        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-        <bpmn:targetRef>Property_015xhnl</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
     </bpmn:callActivity>
     <bpmn:exclusiveGateway id="Gateway_1etkggr" name="Kunde zufrieden?">
       <bpmn:incoming>Flow_16lcgbs</bpmn:incoming>
@@ -102,11 +97,6 @@ Experten bezahlen</bpmn:text>
       <bpmn:extensionElements />
       <bpmn:incoming>Flow_1t7vo65</bpmn:incoming>
       <bpmn:outgoing>Flow_16lcgbs</bpmn:outgoing>
-      <bpmn:property id="Property_0tdr2ra" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_17ea19q">
-        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-        <bpmn:targetRef>Property_0tdr2ra</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
       <bpmn:startEvent id="Event_0ouls63">
         <bpmn:outgoing>Flow_1fxewo6</bpmn:outgoing>
       </bpmn:startEvent>
@@ -115,8 +105,6 @@ Experten bezahlen</bpmn:text>
       </bpmn:endEvent>
       <bpmn:sequenceFlow id="Flow_1fxewo6" sourceRef="Event_0ouls63" targetRef="Event_0fxg2m6" />
     </bpmn:subProcess>
-    <bpmn:dataObjectReference id="DataObjectReference_0fjf57r" name="Fehrzeugdaten" dataObjectRef="DataObject_01qunmk" />
-    <bpmn:dataObject id="DataObject_01qunmk" />
     <bpmn:subProcess id="Activity_0jo8574" name="Autoauswahlprozess">
       <bpmn:incoming>Flow_1ebcakp</bpmn:incoming>
       <bpmn:outgoing>Flow_1go58ia</bpmn:outgoing>
@@ -157,6 +145,7 @@ Experten bezahlen</bpmn:text>
         <bpmn:extensionElements>
           <camunda:inputOutput>
             <camunda:inputParameter name="carType">${carType}</camunda:inputParameter>
+            <camunda:inputParameter name="customerName">${customerName}</camunda:inputParameter>
             <camunda:outputParameter name="costs">${costs}</camunda:outputParameter>
           </camunda:inputOutput>
         </bpmn:extensionElements>
@@ -167,7 +156,6 @@ Experten bezahlen</bpmn:text>
         <bpmn:extensionElements>
           <camunda:inputOutput>
             <camunda:inputParameter name="customerName">${customerName}</camunda:inputParameter>
-            <camunda:outputParameter name="Output_3ulv0ua" />
           </camunda:inputOutput>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_0n6jkmc</bpmn:incoming>
@@ -177,17 +165,12 @@ Experten bezahlen</bpmn:text>
           <bpmn:sourceRef>DataObjectReference_12rqhn8</bpmn:sourceRef>
           <bpmn:targetRef>Property_1q0grj8</bpmn:targetRef>
         </bpmn:dataInputAssociation>
-        <bpmn:dataInputAssociation id="DataInputAssociation_09hxn54">
-          <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-          <bpmn:targetRef>Property_1q0grj8</bpmn:targetRef>
-        </bpmn:dataInputAssociation>
       </bpmn:callActivity>
       <bpmn:receiveTask id="Activity_087f9sz" name="Fahrzeug ausgewählt">
         <bpmn:incoming>Flow_03q2boi</bpmn:incoming>
         <bpmn:outgoing>Flow_1lo3x8c</bpmn:outgoing>
       </bpmn:receiveTask>
     </bpmn:subProcess>
-    <bpmn:sequenceFlow id="Flow_1isf5d6" sourceRef="Event_1htqpbv" targetRef="Activity_0hm2x5l" />
     <bpmn:startEvent id="Event_0jrm6n4">
       <bpmn:documentation>start</bpmn:documentation>
       <bpmn:extensionElements>
@@ -212,31 +195,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
       </bpmn:extensionElements>
       <bpmn:outgoing>Flow_1tf6wgk</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:intermediateThrowEvent id="Event_1htqpbv" name="Bypass">
-      <bpmn:documentation>asdf</bpmn:documentation>
-      <bpmn:extensionElements>
-        <camunda:executionListener event="start">
-          <camunda:script scriptFormat="JavaScript">// KI GENERIERTER INHALT
-
-// 1. Zugriff auf eine bestehende Variable
-var id = execution.getVariable("kundenId") || "Global_GAS";
-
-// 2. Zeitstempel oder Zufallszahl generieren
-var date = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
-
-// 3. Den Key zusammenbauen
-var generatedKey = id + "-" + date;
-
-// 4. Den Business Key im Prozess setzen
-execution.setProcessBusinessKey(generatedKey);
-
-// Nicht mehr KI generiert:
-execution.setVariable("global_business_key", generatedKey)</camunda:script>
-        </camunda:executionListener>
-      </bpmn:extensionElements>
-      <bpmn:outgoing>Flow_1isf5d6</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_14ixgr4" messageRef="Message_05231j6" />
-    </bpmn:intermediateThrowEvent>
   </bpmn:process>
   <bpmn:message id="Message_1qhrnl3" name="Modellvorschlagnachricht" />
   <bpmn:message id="Message_05231j6" name="Message_bypass" />
@@ -304,12 +262,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         <dc:Bounds x="600" y="383" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_0fjf57r_di" bpmnElement="DataObjectReference_0fjf57r">
-        <dc:Bounds x="1832" y="255" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1813" y="312" width="74" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0jo8574_di" bpmnElement="Activity_0jo8574" isExpanded="true">
         <dc:Bounds x="880" y="310" width="870" height="300" />
         <bpmndi:BPMNLabel />
@@ -372,12 +324,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
           <dc:Bounds x="319" y="448" width="22" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1pqb5t4_di" bpmnElement="Event_1htqpbv">
-        <dc:Bounds x="312" y="612" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="312" y="655" width="37" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_13ylhsj_di" bpmnElement="Flow_13ylhsj">
         <di:waypoint x="1910" y="480" />
         <di:waypoint x="2002" y="480" />
@@ -404,11 +350,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         <bpmndi:BPMNLabel>
           <dc:Bounds x="852" y="405" width="12" height="14" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_1isf5d6_di" bpmnElement="Flow_1isf5d6">
-        <di:waypoint x="348" y="630" />
-        <di:waypoint x="1850" y="630" />
-        <di:waypoint x="1850" y="520" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0tp3lxq_di" bpmnElement="Participant_1hjfius" isHorizontal="true">
         <dc:Bounds x="190" y="70" width="550" height="60" />
@@ -442,16 +383,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         <dc:Bounds x="720" y="2900" width="248" height="50" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="DataInputAssociation_0sp9328_di" bpmnElement="DataInputAssociation_0sp9328">
-        <di:waypoint x="1860" y="305" />
-        <di:waypoint x="1860" y="290" />
-        <di:waypoint x="1860" y="440" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_17ea19q_di" bpmnElement="DataInputAssociation_17ea19q">
-        <di:waypoint x="1832" y="280" />
-        <di:waypoint x="650" y="280" />
-        <di:waypoint x="650" y="383" />
-      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataOutputAssociation_0ad4gup_di" bpmnElement="DataOutputAssociation_0ad4gup">
         <di:waypoint x="1390" y="440" />
         <di:waypoint x="1390" y="370" />
@@ -461,11 +392,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         <di:waypoint x="1488" y="370" />
         <di:waypoint x="1550" y="370" />
         <di:waypoint x="1550" y="440" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataInputAssociation_09hxn54_di" bpmnElement="DataInputAssociation_09hxn54">
-        <di:waypoint x="1832" y="280" />
-        <di:waypoint x="1570" y="280" />
-        <di:waypoint x="1570" y="440" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0wlwxbg_di" bpmnElement="Flow_0wlwxbg">
         <di:waypoint x="480" y="130" />
@@ -515,11 +441,11 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
   </bpmndi:BPMNDiagram>
   <bpmndi:BPMNDiagram id="BPMNDiagram_0gc9oyg">
     <bpmndi:BPMNPlane id="BPMNPlane_1r0ion1" bpmnElement="Activity_0s7d4e7">
-      <bpmndi:BPMNShape id="Event_0fxg2m6_di" bpmnElement="Event_0fxg2m6">
-        <dc:Bounds x="622" y="372" width="36" height="36" />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0ouls63_di" bpmnElement="Event_0ouls63">
         <dc:Bounds x="532" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0fxg2m6_di" bpmnElement="Event_0fxg2m6">
+        <dc:Bounds x="622" y="372" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1fxewo6_di" bpmnElement="Flow_1fxewo6">
         <di:waypoint x="568" y="390" />
