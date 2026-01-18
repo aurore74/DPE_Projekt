@@ -1,5 +1,7 @@
 package edu.thi.demo.jms;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;

@@ -1,5 +1,8 @@
 package edu.thi.demo.soap;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 import edu.thi.demo.model.OfferDto;
 import edu.thi.demo.service.OfferService;
 import jakarta.inject.Inject;

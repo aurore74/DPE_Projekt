@@ -1,5 +1,8 @@
 package edu.thi.demo.model;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 public class InstituteDto {
 
     private String mailAddress;
