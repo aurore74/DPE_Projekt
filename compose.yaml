@@ -1,0 +1,33 @@
+include:
+  - "./fahrzeug_bereitstellen_backend/compose.yaml"
+  - "./backend/compose.yaml"
+  - "probefahrt-service/docker-compose.yml"
+
+services:
+  activemq:
+    image: apache/activemq-classic:latest
+    container_name: activemq
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    environment:
+      - ACTIVEMQ_ADMIN_USER=admin
+      - ACTIVEMQ_ADMIN_PASSWORD=admin
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f -u admin:admin http://localhost:8161/admin/index.jsp || exit 1" ]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 2s
+
+  cibseven:
+    image: artifacts.cibseven.org/docker-ee/cibseven:tomcat-2.1.0-ee
+    container_name: cibseven
+    ports:
+      - "9090:8080"
+    # KI Generiert
+    healthcheck:
+      test: ["CMD", "sh", "-c", "nc -z localhost 8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

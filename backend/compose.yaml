@@ -1,0 +1,43 @@
+services:
+  camel:
+    build:
+      context: .
+      dockerfile: camel/Dockerfile
+    container_name: camel
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    environment:
+      MYSQL_DATABASE: thidb
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+      MYSQL_ROOT_PASSWORD: admin
+    expose:
+      - "3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  quarkus:
+    build:
+      context: .
+      dockerfile: quarkus/Dockerfile
+    depends_on:
+      - db
+    container_name: quarkus
+    ports:
+      - "8097:8088"
+      - "5005:5005"
+    environment:
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+      QUARKUS_DATASOURCE_DB_KIND: mysql
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:mysql://db:3306/thidb
+      QUARKUS_DATASOURCE_USERNAME: admin
+      QUARKUS_DATASOURCE_PASSWORD: admin
+      QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION: drop-and-create
+      QUARKUS_ACTIVEMQ_URL: tcp://activemq:61616
+      QUARKUS_ACTIVEMQ_USERNAME: admin
+      QUARKUS_ACTIVEMQ_PASSWORD: admin
+      
+volumes:
+  db_data:

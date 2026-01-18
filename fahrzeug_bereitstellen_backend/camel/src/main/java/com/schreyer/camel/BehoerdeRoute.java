@@ -36,36 +36,41 @@ public class BehoerdeRoute extends RouteBuilder {
 
         from("jms:queue:behoerde_anmeldung").routeId("behoerde_anmeldung")
             .onException(HttpOperationFailedException.class)
-                .log("Fehler bei der behördlichen Anmeldung: ${exception.message} ${exception.message}")
+                .log("Fehler bei der behördlichen Anmeldung: ${exception.message}")
                 .handled(true)
             .end()
             .log("Antwort von Behörde bekommen zur Anmeldung: ${body}")
             .process((exchange) -> {
                 Map<String, Object> map = new HashMap<>();
                 map.put("messageName", "Message_fahrzeug_angemeldet");
+                map.put("businessKey", exchange.getIn().getHeader("businessKey"));
                 exchange.getIn().setBody(map);
             })
-
             .marshal().json()
-
             .setHeader(Exchange.HTTP_METHOD, constant("POST"))
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
             .to("http://cibseven:8080/engine-rest/message");
 
         from("jms:queue:behoerde_abmeldung").routeId("behoerde_abmeldung")
             .onException(HttpOperationFailedException.class)
-                .log("Fehler bei der behördlichen Abmeldung: ${exception.message} ${exception.body}")
+                .log("Fehler bei der behördlichen Abmeldung: ${exception.message}")
                 .handled(true)
             .end()
             .log("Antwort von Behörde bekommen zur Abmeldung: ${body}")
             .process((exchange) -> {
+                String xmlString = """
+                    <messageName>
+                        Message_fahrzeug_abgemeldet
+                    </messageName>
+                    <businessKey>
+                        %s
+                    </businessKey>
+                """.formatted(exchange.getIn().getHeader("businessKey"));
                 XmlMapper xmlMapper = new XmlMapper();
-                Map<String, String> map = xmlMapper.readValue("<messageName>Message_fahrzeug_abgemeldet</messageName>", Map.class);
+                Map<String, String> map = xmlMapper.readValue(xmlString, Map.class);
                 exchange.getIn().setBody(map);
             })
-
             .marshal().json()
-
             .setHeader(Exchange.HTTP_METHOD, constant("POST"))
             .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
             .to("http://cibseven:8080/engine-rest/message");
