@@ -2,12 +2,6 @@
 # Teile davon aus dem Internet entnommen
 
 services:
-  cibseven:
-    image: artifacts.cibseven.org/docker-ee/cibseven:tomcat-2.1.0-ee
-    container_name: cibseven
-    ports:
-      - "9090:8080"
-
   activemq:
     image: apache/activemq-classic:latest
     container_name: activemq

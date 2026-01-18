@@ -1,0 +1,9 @@
+include:
+  - "./fahrzeug_bereitstellen_backend/compose.yaml"
+
+services:
+  cibseven:
+    image: artifacts.cibseven.org/docker-ee/cibseven:tomcat-2.1.0-ee
+    container_name: cibseven
+    ports:
+      - "9090:8080"
