@@ -10,7 +10,7 @@
     <bpmn:participant id="Participant_0jubmpu" name="Autoversand organisieren" processRef="Process_05fbgn6" />
     <bpmn:participant id="Participant_1xg1kw3" name="Autoankauf organisieren" processRef="Process_0q6b4fk" />
     <bpmn:participant id="Participant_0q9ycqf" name="Terminverinbarung" processRef="Process_0xxvy74" />
-    <bpmn:participant id="Participant_0krzxiz" name="Autokaufprozess" processRef="Process_1xiyufl" />
+    <bpmn:participant id="Participant_0krzxiz" name="Autokaufprozess" processRef="Prozess_Autokauf" />
     <bpmn:participant id="Participant_1hjfius" name="KI" />
     <bpmn:messageFlow id="Flow_0wlwxbg" name="Modellvorschlagnachricht" sourceRef="Participant_1hjfius" targetRef="Event_0u62u78" />
     <bpmn:messageFlow id="Flow_0wienxk" sourceRef="Collaboration_0uho3rx" targetRef="Participant_011ob7w" />
@@ -66,7 +66,57 @@ Experten bezahlen</bpmn:text>
   <bpmn:process id="Process_05fbgn6" isExecutable="false" />
   <bpmn:process id="Process_0q6b4fk" isExecutable="false" />
   <bpmn:process id="Process_0xxvy74" isExecutable="false" />
-  <bpmn:process id="Process_1xiyufl" isExecutable="true">
+  <bpmn:process id="Prozess_Autokauf" isExecutable="true" camunda:historyTimeToLive="300">
+    <bpmn:sequenceFlow id="Flow_13ylhsj" sourceRef="Activity_0hm2x5l" targetRef="Event_1kjdyyt" />
+    <bpmn:sequenceFlow id="Flow_16lcgbs" sourceRef="Activity_0s7d4e7" targetRef="Gateway_1etkggr" />
+    <bpmn:sequenceFlow id="Flow_1t7vo65" sourceRef="Event_0u62u78" targetRef="Activity_0s7d4e7" />
+    <bpmn:sequenceFlow id="Flow_1tf6wgk" sourceRef="Event_0jrm6n4" targetRef="Event_0u62u78" />
+    <bpmn:sequenceFlow id="Flow_1go58ia" sourceRef="Activity_0jo8574" targetRef="Activity_0hm2x5l" />
+    <bpmn:sequenceFlow id="Flow_1ebcakp" name="Ja" sourceRef="Gateway_1etkggr" targetRef="Activity_0jo8574" />
+    <bpmn:intermediateCatchEvent id="Event_0u62u78" name="Modellvorschlag erhalten">
+      <bpmn:incoming>Flow_1tf6wgk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1t7vo65</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1q9wmdv" messageRef="Message_1qhrnl3" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="Event_1kjdyyt" name="Auto erhalten">
+      <bpmn:incoming>Flow_13ylhsj</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:callActivity id="Activity_0hm2x5l" name="Fahrzeug bereitstellen" calledElement="Process_FahrzeugBereitstellen">
+      <bpmn:extensionElements>
+        <camunda:in businessKey="${global_business_key}" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1go58ia</bpmn:incoming>
+      <bpmn:incoming>Flow_1isf5d6</bpmn:incoming>
+      <bpmn:outgoing>Flow_13ylhsj</bpmn:outgoing>
+      <bpmn:property id="Property_015xhnl" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0sp9328">
+        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
+        <bpmn:targetRef>Property_015xhnl</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="Gateway_1etkggr" name="Kunde zufrieden?">
+      <bpmn:incoming>Flow_16lcgbs</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ebcakp</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="Activity_0s7d4e7" name="Probefahrt organisieren">
+      <bpmn:extensionElements />
+      <bpmn:incoming>Flow_1t7vo65</bpmn:incoming>
+      <bpmn:outgoing>Flow_16lcgbs</bpmn:outgoing>
+      <bpmn:property id="Property_0tdr2ra" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_17ea19q">
+        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
+        <bpmn:targetRef>Property_0tdr2ra</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:startEvent id="Event_0ouls63">
+        <bpmn:outgoing>Flow_1fxewo6</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:endEvent id="Event_0fxg2m6">
+        <bpmn:incoming>Flow_1fxewo6</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1fxewo6" sourceRef="Event_0ouls63" targetRef="Event_0fxg2m6" />
+    </bpmn:subProcess>
+    <bpmn:dataObjectReference id="DataObjectReference_0fjf57r" name="Fehrzeugdaten" dataObjectRef="DataObject_01qunmk" />
+    <bpmn:dataObject id="DataObject_01qunmk" />
     <bpmn:subProcess id="Activity_0jo8574" name="Autoauswahlprozess">
       <bpmn:incoming>Flow_1ebcakp</bpmn:incoming>
       <bpmn:outgoing>Flow_1go58ia</bpmn:outgoing>
@@ -84,6 +134,13 @@ Experten bezahlen</bpmn:text>
         <bpmn:dataOutputAssociation id="DataOutputAssociation_0ad4gup">
           <bpmn:targetRef>DataObjectReference_12rqhn8</bpmn:targetRef>
         </bpmn:dataOutputAssociation>
+        <bpmn:startEvent id="Event_058hf7a">
+          <bpmn:outgoing>Flow_011gs95</bpmn:outgoing>
+        </bpmn:startEvent>
+        <bpmn:endEvent id="Event_1lk8oim">
+          <bpmn:incoming>Flow_011gs95</bpmn:incoming>
+        </bpmn:endEvent>
+        <bpmn:sequenceFlow id="Flow_011gs95" sourceRef="Event_058hf7a" targetRef="Event_1lk8oim" />
       </bpmn:subProcess>
       <bpmn:sequenceFlow id="Flow_0n6jkmc" sourceRef="Activity_0bw5bgp" targetRef="Activity_1uldrbn" />
       <bpmn:sequenceFlow id="Flow_1lo3x8c" sourceRef="Activity_087f9sz" targetRef="Activity_0bw5bgp" />
@@ -110,7 +167,7 @@ Experten bezahlen</bpmn:text>
         <bpmn:extensionElements>
           <camunda:inputOutput>
             <camunda:inputParameter name="customerName">${customerName}</camunda:inputParameter>
-            <camunda:outputParameter name="Output_3ulv0ua"></camunda:outputParameter>
+            <camunda:outputParameter name="Output_3ulv0ua" />
           </camunda:inputOutput>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_0n6jkmc</bpmn:incoming>
@@ -130,53 +187,59 @@ Experten bezahlen</bpmn:text>
         <bpmn:outgoing>Flow_1lo3x8c</bpmn:outgoing>
       </bpmn:receiveTask>
     </bpmn:subProcess>
-    <bpmn:sequenceFlow id="Flow_1go58ia" sourceRef="Activity_0jo8574" targetRef="Activity_0hm2x5l" />
-    <bpmn:sequenceFlow id="Flow_13ylhsj" sourceRef="Activity_0hm2x5l" targetRef="Event_1kjdyyt" />
-    <bpmn:sequenceFlow id="Flow_1ebcakp" name="Ja" sourceRef="Gateway_1etkggr" targetRef="Activity_0jo8574" />
-    <bpmn:sequenceFlow id="Flow_16lcgbs" sourceRef="Activity_0s7d4e7" targetRef="Gateway_1etkggr" />
-    <bpmn:sequenceFlow id="Flow_1tf6wgk" sourceRef="Event_0jrm6n4" targetRef="Event_0u62u78" />
-    <bpmn:sequenceFlow id="Flow_1t7vo65" sourceRef="Event_0u62u78" targetRef="Activity_0s7d4e7" />
-    <bpmn:dataObjectReference id="DataObjectReference_0fjf57r" name="Fehrzeugdaten" dataObjectRef="DataObject_01qunmk" />
-    <bpmn:dataObject id="DataObject_01qunmk" />
+    <bpmn:sequenceFlow id="Flow_1isf5d6" sourceRef="Event_1htqpbv" targetRef="Activity_0hm2x5l" />
     <bpmn:startEvent id="Event_0jrm6n4">
+      <bpmn:documentation>start</bpmn:documentation>
+      <bpmn:extensionElements>
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="JavaScript">// KI GENERIERTER INHALT
+
+// 1. Zugriff auf eine bestehende Variable
+var id = execution.getVariable("kundenId") || "Global_GAS";
+
+// 2. Zeitstempel oder Zufallszahl generieren
+var date = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
+
+// 3. Den Key zusammenbauen
+var generatedKey = id + "-" + date;
+
+// 4. Den Business Key im Prozess setzen
+execution.setProcessBusinessKey(generatedKey);
+
+// Nicht mehr KI generiert:
+execution.setVariable("global_business_key", generatedKey)</camunda:script>
+        </camunda:executionListener>
+      </bpmn:extensionElements>
       <bpmn:outgoing>Flow_1tf6wgk</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:subProcess id="Activity_0s7d4e7" name="Probefahrt organisieren">
-      <bpmn:extensionElements />
-      <bpmn:incoming>Flow_1t7vo65</bpmn:incoming>
-      <bpmn:outgoing>Flow_16lcgbs</bpmn:outgoing>
-      <bpmn:property id="Property_0tdr2ra" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_17ea19q">
-        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-        <bpmn:targetRef>Property_0tdr2ra</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
-    </bpmn:subProcess>
-    <bpmn:exclusiveGateway id="Gateway_1etkggr" name="Kunde zufrieden?">
-      <bpmn:incoming>Flow_16lcgbs</bpmn:incoming>
-      <bpmn:outgoing>Flow_1ebcakp</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:callActivity id="Activity_0hm2x5l" name="Fahrzeug bereitstellen" calledElement="Collaboration_04z61hr">
+    <bpmn:intermediateThrowEvent id="Event_1htqpbv" name="Bypass">
+      <bpmn:documentation>asdf</bpmn:documentation>
       <bpmn:extensionElements>
-        <camunda:in businessKey="#{execution.processBusinessKey}" />
+        <camunda:executionListener event="start">
+          <camunda:script scriptFormat="JavaScript">// KI GENERIERTER INHALT
+
+// 1. Zugriff auf eine bestehende Variable
+var id = execution.getVariable("kundenId") || "Global_GAS";
+
+// 2. Zeitstempel oder Zufallszahl generieren
+var date = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new java.util.Date());
+
+// 3. Den Key zusammenbauen
+var generatedKey = id + "-" + date;
+
+// 4. Den Business Key im Prozess setzen
+execution.setProcessBusinessKey(generatedKey);
+
+// Nicht mehr KI generiert:
+execution.setVariable("global_business_key", generatedKey)</camunda:script>
+        </camunda:executionListener>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_1go58ia</bpmn:incoming>
-      <bpmn:outgoing>Flow_13ylhsj</bpmn:outgoing>
-      <bpmn:property id="Property_015xhnl" name="__targetRef_placeholder" />
-      <bpmn:dataInputAssociation id="DataInputAssociation_0sp9328">
-        <bpmn:sourceRef>DataObjectReference_0fjf57r</bpmn:sourceRef>
-        <bpmn:targetRef>Property_015xhnl</bpmn:targetRef>
-      </bpmn:dataInputAssociation>
-    </bpmn:callActivity>
-    <bpmn:endEvent id="Event_1kjdyyt" name="Auto erhalten">
-      <bpmn:incoming>Flow_13ylhsj</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:intermediateCatchEvent id="Event_0u62u78" name="Modellvorschlag erhalten">
-      <bpmn:incoming>Flow_1tf6wgk</bpmn:incoming>
-      <bpmn:outgoing>Flow_1t7vo65</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDefinition_1q9wmdv" messageRef="Message_1qhrnl3" />
-    </bpmn:intermediateCatchEvent>
+      <bpmn:outgoing>Flow_1isf5d6</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_14ixgr4" messageRef="Message_05231j6" />
+    </bpmn:intermediateThrowEvent>
   </bpmn:process>
   <bpmn:message id="Message_1qhrnl3" name="Modellvorschlagnachricht" />
+  <bpmn:message id="Message_05231j6" name="Message_bypass" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0kitiyr">
       <bpmndi:BPMNShape id="Participant_1bx7ppq_di" bpmnElement="Participant_1bx7ppq" isHorizontal="true">
@@ -215,35 +278,16 @@ Experten bezahlen</bpmn:text>
         <dc:Bounds x="190" y="195" width="1900" height="495" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataObjectReference_0fjf57r_di" bpmnElement="DataObjectReference_0fjf57r">
-        <dc:Bounds x="1832" y="255" width="36" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1813" y="312" width="74" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0jrm6n4_di" bpmnElement="Event_0jrm6n4">
+      <bpmndi:BPMNShape id="Event_1kx5ije_di" bpmnElement="Event_0jrm6n4">
         <dc:Bounds x="312" y="405" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_1etkggr_di" bpmnElement="Gateway_1etkggr" isMarkerVisible="true">
-        <dc:Bounds x="785" y="398" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="767" y="374" width="87" height="14" />
+          <dc:Bounds x="319" y="448" width="22" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0x238uo_di" bpmnElement="Activity_0hm2x5l">
-        <dc:Bounds x="1810" y="440" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1kjdyyt_di" bpmnElement="Event_1kjdyyt">
-        <dc:Bounds x="2002" y="462" width="36" height="36" />
+      <bpmndi:BPMNShape id="Event_1pqb5t4_di" bpmnElement="Event_1htqpbv">
+        <dc:Bounds x="312" y="612" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="1989" y="505" width="65" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_0ldbp0h_di" bpmnElement="Event_0u62u78">
-        <dc:Bounds x="462" y="405" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="440" y="448" width="80" height="27" />
+          <dc:Bounds x="312" y="655" width="37" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0jo8574_di" bpmnElement="Activity_0jo8574" isExpanded="true">
@@ -256,29 +300,29 @@ Experten bezahlen</bpmn:text>
           <dc:Bounds x="1436" y="392" width="68" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1xz2xad_di" bpmnElement="Activity_1uldrbn">
-        <dc:Bounds x="1500" y="440" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_1y0z37z_di" bpmnElement="Event_1y0z37z">
-        <dc:Bounds x="912" y="402" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1vcbiyi_di" bpmnElement="Collaboration_0uho3rx">
-        <dc:Bounds x="1000" y="380" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1bqp52w_di" bpmnElement="Activity_087f9sz">
-        <dc:Bounds x="1190" y="380" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_19ruehk_di" bpmnElement="Activity_0bw5bgp">
         <dc:Bounds x="1340" y="440" width="100" height="80" />
         <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1y0z37z_di" bpmnElement="Event_1y0z37z">
+        <dc:Bounds x="912" y="402" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_1urxjgu_di" bpmnElement="Event_1r9zxfo">
         <dc:Bounds x="1662" y="462" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1648" y="505" width="64" height="27" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1vcbiyi_di" bpmnElement="Collaboration_0uho3rx">
+        <dc:Bounds x="1000" y="380" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1xz2xad_di" bpmnElement="Activity_1uldrbn">
+        <dc:Bounds x="1500" y="440" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1bqp52w_di" bpmnElement="Activity_087f9sz">
+        <dc:Bounds x="1190" y="380" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_03q2boi_di" bpmnElement="Flow_03q2boi">
         <di:waypoint x="1100" y="420" />
@@ -302,9 +346,37 @@ Experten bezahlen</bpmn:text>
         <di:waypoint x="1600" y="480" />
         <di:waypoint x="1662" y="480" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="DataObjectReference_0fjf57r_di" bpmnElement="DataObjectReference_0fjf57r">
+        <dc:Bounds x="1832" y="255" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1813" y="312" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0bd2ga8_di" bpmnElement="Activity_0s7d4e7">
         <dc:Bounds x="600" y="383" width="100" height="80" />
         <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1etkggr_di" bpmnElement="Gateway_1etkggr" isMarkerVisible="true">
+        <dc:Bounds x="785" y="398" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="767" y="374" width="87" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0x238uo_di" bpmnElement="Activity_0hm2x5l">
+        <dc:Bounds x="1810" y="440" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1kjdyyt_di" bpmnElement="Event_1kjdyyt">
+        <dc:Bounds x="2002" y="462" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1989" y="505" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0ldbp0h_di" bpmnElement="Event_0u62u78">
+        <dc:Bounds x="462" y="405" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="440" y="448" width="80" height="27" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1go58ia_di" bpmnElement="Flow_1go58ia">
         <di:waypoint x="1750" y="480" />
@@ -332,6 +404,11 @@ Experten bezahlen</bpmn:text>
       <bpmndi:BPMNEdge id="Flow_1t7vo65_di" bpmnElement="Flow_1t7vo65">
         <di:waypoint x="498" y="423" />
         <di:waypoint x="600" y="423" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1isf5d6_di" bpmnElement="Flow_1isf5d6">
+        <di:waypoint x="348" y="630" />
+        <di:waypoint x="1850" y="630" />
+        <di:waypoint x="1850" y="520" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Participant_0tp3lxq_di" bpmnElement="Participant_1hjfius" isHorizontal="true">
         <dc:Bounds x="190" y="70" width="550" height="60" />
@@ -365,10 +442,10 @@ Experten bezahlen</bpmn:text>
         <dc:Bounds x="720" y="2900" width="248" height="50" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="DataInputAssociation_17ea19q_di" bpmnElement="DataInputAssociation_17ea19q">
-        <di:waypoint x="1832" y="280" />
-        <di:waypoint x="650" y="280" />
-        <di:waypoint x="650" y="383" />
+      <bpmndi:BPMNEdge id="DataOutputAssociation_0ad4gup_di" bpmnElement="DataOutputAssociation_0ad4gup">
+        <di:waypoint x="1390" y="440" />
+        <di:waypoint x="1390" y="370" />
+        <di:waypoint x="1452" y="370" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_12d2wkd_di" bpmnElement="DataInputAssociation_12d2wkd">
         <di:waypoint x="1488" y="370" />
@@ -380,10 +457,10 @@ Experten bezahlen</bpmn:text>
         <di:waypoint x="1570" y="280" />
         <di:waypoint x="1570" y="440" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataOutputAssociation_0ad4gup_di" bpmnElement="DataOutputAssociation_0ad4gup">
-        <di:waypoint x="1390" y="440" />
-        <di:waypoint x="1390" y="370" />
-        <di:waypoint x="1452" y="370" />
+      <bpmndi:BPMNEdge id="DataInputAssociation_17ea19q_di" bpmnElement="DataInputAssociation_17ea19q">
+        <di:waypoint x="1832" y="280" />
+        <di:waypoint x="650" y="280" />
+        <di:waypoint x="650" y="383" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="DataInputAssociation_0sp9328_di" bpmnElement="DataInputAssociation_0sp9328">
         <di:waypoint x="1860" y="305" />
@@ -396,6 +473,14 @@ Experten bezahlen</bpmn:text>
         <bpmndi:BPMNLabel>
           <dc:Bounds x="487" y="146" width="86" height="27" />
         </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0wienxk_di" bpmnElement="Flow_0wienxk">
+        <di:waypoint x="1080" y="380" />
+        <di:waypoint x="1080" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ragt6z_di" bpmnElement="Flow_0ragt6z">
+        <di:waypoint x="1240" y="130" />
+        <di:waypoint x="1240" y="380" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Association_0g1w93k_di" bpmnElement="Association_0g1w93k">
         <di:waypoint x="840" y="2136" />
@@ -426,20 +511,34 @@ Experten bezahlen</bpmn:text>
         <di:waypoint x="620" y="2933" />
         <di:waypoint x="720" y="2915" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0wienxk_di" bpmnElement="Flow_0wienxk">
-        <di:waypoint x="1080" y="380" />
-        <di:waypoint x="1080" y="130" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0ragt6z_di" bpmnElement="Flow_0ragt6z">
-        <di:waypoint x="1240" y="130" />
-        <di:waypoint x="1240" y="380" />
-      </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
   <bpmndi:BPMNDiagram id="BPMNDiagram_0gc9oyg">
-    <bpmndi:BPMNPlane id="BPMNPlane_1r0ion1" bpmnElement="Activity_0s7d4e7" />
+    <bpmndi:BPMNPlane id="BPMNPlane_1r0ion1" bpmnElement="Activity_0s7d4e7">
+      <bpmndi:BPMNShape id="Event_0ouls63_di" bpmnElement="Event_0ouls63">
+        <dc:Bounds x="152" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0fxg2m6_di" bpmnElement="Event_0fxg2m6">
+        <dc:Bounds x="242" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1fxewo6_di" bpmnElement="Flow_1fxewo6">
+        <di:waypoint x="188" y="100" />
+        <di:waypoint x="242" y="100" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1mlf8vj">
-    <bpmndi:BPMNPlane id="BPMNPlane_1xtn86n" bpmnElement="Activity_0bw5bgp" />
+    <bpmndi:BPMNPlane id="BPMNPlane_1xtn86n" bpmnElement="Activity_0bw5bgp">
+      <bpmndi:BPMNShape id="Event_058hf7a_di" bpmnElement="Event_058hf7a">
+        <dc:Bounds x="152" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1lk8oim_di" bpmnElement="Event_1lk8oim">
+        <dc:Bounds x="242" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_011gs95_di" bpmnElement="Flow_011gs95">
+        <di:waypoint x="188" y="100" />
+        <di:waypoint x="242" y="100" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </bpmn:definitions>
