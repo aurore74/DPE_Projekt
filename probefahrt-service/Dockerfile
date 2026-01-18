@@ -4,15 +4,11 @@
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /project
 
-
 COPY pom.xml .
-COPY mvnw .
-COPY .mvn .mvn
-
-RUN ./mvnw -q -DskipTests dependency:go-offline
+RUN mvn -q -DskipTests dependency:go-offline
 
 COPY src src
-RUN ./mvnw -q -DskipTests package
+RUN mvn -q -DskipTests package
 
 # =========================
 # Run (JRE)
