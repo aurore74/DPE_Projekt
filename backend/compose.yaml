@@ -3,8 +3,6 @@ services:
     build:
       context: .
       dockerfile: camel/Dockerfile
-    depends_on:
-      - broker
     container_name: camel
 
   db:
