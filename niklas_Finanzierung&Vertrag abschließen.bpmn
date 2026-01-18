@@ -364,7 +364,8 @@ def contractMap = [
   loan         : loan
 ]
 
-execution.setVariable("contract", JsonOutput.toJson(contractMap))</camunda:script>
+execution.setVariable("contract", JsonOutput.toJson(contractMap))
+execution.setVariable("totalCosts", Double.valueOf(loan))</camunda:script>
           </camunda:executionListener>
           <camunda:executionListener event="start">
             <camunda:script scriptFormat="groovy">def newInterestRate = execution.getVariable("newInterestRate")
