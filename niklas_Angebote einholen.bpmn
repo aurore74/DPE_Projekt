@@ -316,6 +316,7 @@ if (carType == null) {
         <camunda:formData>
           <camunda:formField id="offerList" label="Die derzeitigen Angebote" type="string" defaultValue="${offerListJson}" />
           <camunda:formField id="finalOffer" label="Die aktualisierten Angebote" type="string" />
+          <camunda:formField id="finalCosts" label="Die Kosten für das Auto" type="long" defaultValue="10000" />
         </camunda:formData>
         <camunda:executionListener event="start">
           <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
