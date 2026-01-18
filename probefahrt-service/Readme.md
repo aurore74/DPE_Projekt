@@ -59,7 +59,6 @@ Die Lösung erfüllt die zentralen Anforderungen:
 Installiert / gestartet sein müssen:
 
 - Java **17**
-- Maven oder Gradle (je nach Projekt)
 - **CIB seven / Camunda** auf `http://localhost:8080`
 - **ActiveMQ Classic**
   - Broker: `tcp://localhost:61616`
