@@ -116,7 +116,6 @@ Content-Type: application/json
 
 2. External Task – Anfrage validieren
 
-Valide si un véhicule est disponible.
 
 Endpoint
 POST http://localhost:8088/worker/anfrage-validieren?available=true
