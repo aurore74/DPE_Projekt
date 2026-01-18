@@ -120,7 +120,7 @@ public class CarVendorRoutes extends RouteBuilder {
                 .log("Error: ${body}");
     }
 
-
+    // KI Generiert
     private <N extends Number> void registerNumberConverter(Class<N> targetType, Function<String, N> parser) {
         getContext().getTypeConverterRegistry().addTypeConverter(
                 targetType,

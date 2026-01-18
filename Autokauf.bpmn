@@ -69,7 +69,7 @@ Experten bezahlen</bpmn:text>
     <bpmn:intermediateCatchEvent id="Event_0u62u78" name="Modellvorschlag erhalten">
       <bpmn:extensionElements />
       <bpmn:incoming>Flow_1tf6wgk</bpmn:incoming>
-      <bpmn:outgoing>Flow_0t2hb73</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0ccnoib</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_1q9wmdv" messageRef="Message_1qhrnl3" />
     </bpmn:intermediateCatchEvent>
     <bpmn:subProcess id="Activity_0jo8574" name="Autoauswahlprozess">
@@ -78,7 +78,7 @@ Experten bezahlen</bpmn:text>
           <camunda:outputParameter name="totalCosts">${totalCosts}</camunda:outputParameter>
         </camunda:inputOutput>
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0t2hb73</bpmn:incoming>
+      <bpmn:incoming>Flow_0ccnoib</bpmn:incoming>
       <bpmn:outgoing>Flow_1go58ia</bpmn:outgoing>
       <bpmn:dataObjectReference id="DataObjectReference_12rqhn8" name="Zusätzliche Kostenpunkte" dataObjectRef="DataObject_131riti" />
       <bpmn:dataObject id="DataObject_131riti" />
@@ -164,7 +164,6 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
     <bpmn:sequenceFlow id="Flow_1tf6wgk" sourceRef="Event_0jrm6n4" targetRef="Event_0u62u78" />
     <bpmn:sequenceFlow id="Flow_13ylhsj" sourceRef="Activity_0hm2x5l" targetRef="Event_1kjdyyt" />
     <bpmn:sequenceFlow id="Flow_1go58ia" sourceRef="Activity_0jo8574" targetRef="Activity_0hm2x5l" />
-    <bpmn:sequenceFlow id="Flow_0t2hb73" sourceRef="Event_0u62u78" targetRef="Activity_0jo8574" />
     <bpmn:callActivity id="Activity_0hm2x5l" name="Fahrzeug bereitstellen" calledElement="Process_FahrzeugBereitstellen">
       <bpmn:extensionElements>
         <camunda:in businessKey="${global_business_key}" />
@@ -177,6 +176,7 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
       <bpmn:incoming>Flow_13ylhsj</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:callActivity id="Activity_0s7d4e7" name="Probefahrt organisieren" calledElement="Process_ProbefahrtOrganisieren" />
+    <bpmn:sequenceFlow id="Flow_0ccnoib" sourceRef="Event_0u62u78" targetRef="Activity_0jo8574" />
   </bpmn:process>
   <bpmn:message id="Message_1qhrnl3" name="Modellvorschlagnachricht" />
   <bpmn:message id="Message_05231j6" name="Message_bypass" />
@@ -237,7 +237,7 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0n1655e_di" bpmnElement="Activity_0s7d4e7">
-        <dc:Bounds x="640" y="450" width="100" height="80" />
+        <dc:Bounds x="630" y="440" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0jo8574_di" bpmnElement="Activity_0jo8574" isExpanded="true">
         <dc:Bounds x="880" y="425" width="870" height="245" />
@@ -297,7 +297,7 @@ execution.setVariable("global_business_key", generatedKey)</camunda:script>
         <di:waypoint x="1750" y="563" />
         <di:waypoint x="1810" y="563" />
       </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_0t2hb73_di" bpmnElement="Flow_0t2hb73">
+      <bpmndi:BPMNEdge id="Flow_0ccnoib_di" bpmnElement="Flow_0ccnoib">
         <di:waypoint x="498" y="563" />
         <di:waypoint x="880" y="563" />
       </bpmndi:BPMNEdge>
