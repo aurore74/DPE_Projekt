@@ -17,7 +17,7 @@ public class App {
 		Main main = new Main();
 
 
-		ConnectionFactory connectionFactory = new ActiveMQConnectionFactory("tcp://broker:61616");
+		ConnectionFactory connectionFactory = new ActiveMQConnectionFactory("tcp://activemq:61616");
 
 		main.bind("jms", JmsComponent.jmsComponentAutoAcknowledge(connectionFactory));
 
