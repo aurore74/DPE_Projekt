@@ -103,3 +103,47 @@ CREATE TABLE IF NOT EXISTS termin_events (
   payload_xml TEXT,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+Endpoint
+POST http://localhost:8088/backend/start/{requestId}
+POST http://localhost:8088/backend/start/R200
+Content-Type: application/json
+{
+  "fahrzeugVerfuegbar": true,
+  "alternativeGefunden": false
+}
+
+2. External Task – Anfrage validieren
+
+Valide si un véhicule est disponible.
+
+Endpoint
+POST http://localhost:8088/worker/anfrage-validieren?available=true
+xternal Task – Terminanfrage senden
+
+Endpoint
+POST http://localhost:8088/worker/terminanfrage-senden
+
+External Task – Terminvorschlag senden
+Endpoint
+POST http://localhost:8088/worker/terminvorschlag-senden/R200
+
+External Task – Terminbestätigung senden
+Endpoint
+POST http://localhost:8088/worker/terminbestaetigung-senden
+
+External Task – Feedback anfordern
+Endpoint
+POST http://localhost:8088/worker/feedback-anfordern/R200
+
+8.1 Alternative Fahrzeuge prüfen
+POST http://localhost:8088/worker/alternative-fahrzeuge-pruefen?alternative=false
+
+
+8.2 Absage senden
+POST http://localhost:8088/worker/absage-senden
+
+
+
+
