@@ -226,7 +226,7 @@ execution.setVariable("contractCount", contractList.size())</camunda:script>
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/instituteInquiry?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/instituteInquiry?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
                 <camunda:script scriptFormat="groovy">import groovy.json.JsonSlurper
@@ -408,7 +408,7 @@ execution.setVariable("interestRate", newInterestRate)
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/success?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/success?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">The contract negotiations were successful.</camunda:inputParameter>
               <camunda:inputParameter name="headers">
@@ -433,7 +433,7 @@ execution.setVariable("interestRate", newInterestRate)
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/abortProcess?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/abortProcess?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">${errorMessage}</camunda:inputParameter>
               <camunda:inputParameter name="headers">
@@ -459,7 +459,7 @@ execution.setVariable("interestRate", newInterestRate)
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/customerConfirmation?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/customerConfirmation?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
                 <camunda:script scriptFormat="groovy">def confirmationId = execution.getVariable("confirmationId")
@@ -718,10 +718,6 @@ execution.setVariable("selectedContract", matched)</camunda:script>
           <dc:Bounds x="1204" y="486" width="71" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1kyw6w2_di" bpmnElement="Activity_0bfj1uq">
-        <dc:Bounds x="1970" y="1110" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0q7w24c_di" bpmnElement="Activity_0q7w24c" isExpanded="true">
         <dc:Bounds x="760" y="1060" width="1130" height="490" />
         <bpmndi:BPMNLabel />
@@ -734,6 +730,12 @@ execution.setVariable("selectedContract", matched)</camunda:script>
         <dc:Bounds x="792" y="1162" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="771" y="1205" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_02ndvga_di" bpmnElement="Event_02ndvga">
+        <dc:Bounds x="1482" y="1162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1460" y="1143" width="79" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0v1i68d_di" bpmnElement="Activity_1ha19e0">
@@ -767,12 +769,6 @@ execution.setVariable("selectedContract", matched)</camunda:script>
         <dc:Bounds x="1382" y="1272" width="36" height="36" />
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1360" y="1253" width="80" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_02ndvga_di" bpmnElement="Event_02ndvga">
-        <dc:Bounds x="1482" y="1162" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="1460" y="1143" width="79" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_08pir3f_di" bpmnElement="Event_14mol81">
@@ -975,6 +971,10 @@ execution.setVariable("selectedContract", matched)</camunda:script>
         <di:waypoint x="2310" y="680" />
         <di:waypoint x="2775" y="680" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Activity_1kyw6w2_di" bpmnElement="Activity_0bfj1uq">
+        <dc:Bounds x="1970" y="1110" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0rto42h_di" bpmnElement="Event_1rqx03k">
         <dc:Bounds x="2892" y="862" width="36" height="36" />
         <bpmndi:BPMNLabel>

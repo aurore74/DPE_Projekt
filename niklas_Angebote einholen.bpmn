@@ -70,7 +70,7 @@
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/vendorInquiry?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/vendorInquiry?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
                 <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
@@ -186,7 +186,7 @@ execution.setVariable("inquiryId", id)</camunda:script>
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/finalOffer?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/finalOffer?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">
                 <camunda:script scriptFormat="groovy">import groovy.json.JsonOutput
@@ -290,7 +290,7 @@ if (carType == null) {
         <bpmn:extensionElements>
           <camunda:connector>
             <camunda:inputOutput>
-              <camunda:inputParameter name="url">http://broker:8161/api/message/abort?type=queue</camunda:inputParameter>
+              <camunda:inputParameter name="url">http://activemq:8161/api/message/abort?type=queue</camunda:inputParameter>
               <camunda:inputParameter name="method">POST</camunda:inputParameter>
               <camunda:inputParameter name="payload">There are currently no offers for this type of car. We are sorry and hope you consider another car or try it again in the future.</camunda:inputParameter>
               <camunda:inputParameter name="headers">
