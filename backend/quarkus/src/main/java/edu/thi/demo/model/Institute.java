@@ -1,5 +1,8 @@
 package edu.thi.demo.model;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 import jakarta.persistence.*;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.persistence.Id;

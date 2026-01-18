@@ -1,5 +1,8 @@
 package edu.thi.demo.resource;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonMappingException;

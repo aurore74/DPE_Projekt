@@ -1,5 +1,8 @@
 package edu.thi.demo.resource;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 import com.fasterxml.jackson.databind.JsonNode;
 import edu.thi.demo.model.*;
 import edu.thi.demo.service.ContractService;

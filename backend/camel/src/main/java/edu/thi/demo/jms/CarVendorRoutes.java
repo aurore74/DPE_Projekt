@@ -1,5 +1,7 @@
 package edu.thi.demo.jms;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
 import org.apache.camel.Exchange;
 import org.apache.camel.LoggingLevel;
 import org.apache.camel.builder.RouteBuilder;
@@ -17,14 +19,12 @@ public class CarVendorRoutes extends RouteBuilder {
     @Override
     public void configure() {
 
-        //
+        //KI-Generiert Anfang
 
-        // 1) Converters (do NOT create routes here)
         registerNumberConverter(Integer.class, Integer::valueOf);
         registerNumberConverter(Long.class, Long::valueOf);
         registerNumberConverter(Double.class, Double::valueOf);
 
-        // 2) onException MUST be before any from(...)
         onException(HttpOperationFailedException.class)
                 .onWhen(exchange -> {
                     HttpOperationFailedException e =
@@ -39,6 +39,8 @@ public class CarVendorRoutes extends RouteBuilder {
                 .retryAttemptedLogLevel(LoggingLevel.WARN)
                 .logRetryAttempted(true)
                 .handled(false);
+
+        //KI-Generiert Ende
 
         // do a inquiry and send out responses
         from("jms:queue:vendorInquiry").routeId("vendorInquiry")

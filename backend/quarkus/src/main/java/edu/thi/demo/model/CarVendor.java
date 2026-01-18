@@ -1,5 +1,7 @@
 package edu.thi.demo.model;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
