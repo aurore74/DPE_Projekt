@@ -1,5 +1,8 @@
 package edu.thi.demo.soap;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 
 import java.util.List;
 import edu.thi.demo.model.Contract;

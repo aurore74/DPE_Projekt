@@ -1,5 +1,7 @@
 package edu.thi.demo.app;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
 import jakarta.jms.ConnectionFactory;
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.camel.component.jms.JmsComponent;

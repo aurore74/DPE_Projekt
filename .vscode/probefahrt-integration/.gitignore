@@ -1,7 +1,0 @@
-target/
-out/
-.settings/
-.project
-.classpath
-*.iml
-outbox/

@@ -154,7 +154,11 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
         <bpmn:extensionElements>
           <camunda:formData>
             <camunda:formField id="rueckfragen" label="Rückfragen zum Kaufvertrag?" type="boolean" defaultValue="false" />
-            <camunda:formField id="kaufpreis" label="Kaufpreis" type="string" defaultValue="${kaufvertrag_preis}" />
+            <camunda:formField id="kaufpreis" label="Kaufpreis" type="string" defaultValue="${total_costs}">
+              <camunda:validation>
+                <camunda:constraint name="readonly" config="true" />
+              </camunda:validation>
+            </camunda:formField>
             <camunda:formField id="unterschrieben" label="Kaufvertrag unterschrieben?" type="boolean" defaultValue="true" />
             <camunda:formField id="iban" label="Bankverbindung des Verkäufers" type="string" />
           </camunda:formData>
@@ -175,7 +179,7 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
         <bpmn:extensionElements />
         <bpmn:outgoing>Flow_15h4xlg</bpmn:outgoing>
       </bpmn:startEvent>
-      <bpmn:subProcess id="Activity_021tsme" name="Abholung durch Versanddienstleister">
+      <bpmn:subProcess id="Activity_021tsme" name="Terminanfrage Dummy">
         <bpmn:incoming>Flow_0dadxln</bpmn:incoming>
         <bpmn:outgoing>Flow_1qunspf</bpmn:outgoing>
         <bpmn:startEvent id="Event_1m9xytb">
@@ -187,8 +191,8 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
         <bpmn:sequenceFlow id="Flow_0gkhjx0" sourceRef="Event_1m9xytb" targetRef="Event_1tcbici" />
       </bpmn:subProcess>
       <bpmn:exclusiveGateway id="Gateway_1xnjk55">
-        <bpmn:incoming>Flow_1qunspf</bpmn:incoming>
         <bpmn:incoming>Flow_07629x1</bpmn:incoming>
+        <bpmn:incoming>Flow_0no8kjk</bpmn:incoming>
         <bpmn:outgoing>Flow_0yeigjn</bpmn:outgoing>
       </bpmn:exclusiveGateway>
       <bpmn:endEvent id="Event_083hdp2" name="Abholung abgeschlossen">
@@ -205,9 +209,14 @@ JSON.stringify({"fahrzeugpapiere": daten})</camunda:script>
       <bpmn:sequenceFlow id="Flow_0dadxln" name="Nein" sourceRef="Gateway_1ok26vv" targetRef="Activity_021tsme">
         <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${!fahrzeug_zugelassen}</bpmn:conditionExpression>
       </bpmn:sequenceFlow>
-      <bpmn:sequenceFlow id="Flow_1qunspf" sourceRef="Activity_021tsme" targetRef="Gateway_1xnjk55" />
+      <bpmn:sequenceFlow id="Flow_1qunspf" sourceRef="Activity_021tsme" targetRef="Activity_1pqqwao" />
       <bpmn:sequenceFlow id="Flow_07629x1" sourceRef="Activity_1resvd0" targetRef="Gateway_1xnjk55" />
       <bpmn:sequenceFlow id="Flow_0yeigjn" sourceRef="Gateway_1xnjk55" targetRef="Event_083hdp2" />
+      <bpmn:sequenceFlow id="Flow_0no8kjk" sourceRef="Activity_1pqqwao" targetRef="Gateway_1xnjk55" />
+      <bpmn:manualTask id="Activity_1pqqwao" name="Abholung organisieren">
+        <bpmn:incoming>Flow_1qunspf</bpmn:incoming>
+        <bpmn:outgoing>Flow_0no8kjk</bpmn:outgoing>
+      </bpmn:manualTask>
     </bpmn:subProcess>
     <bpmn:subProcess id="Activity_002e27m" name="Fahrzeug aufbereiten">
       <bpmn:incoming>Flow_0g9qa4b</bpmn:incoming>
@@ -430,7 +439,7 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_04z61hr">
       <bpmndi:BPMNShape id="Participant_0s5ihkn_di" bpmnElement="Participant_0s5ihkn" isHorizontal="true">
-        <dc:Bounds x="120" y="160" width="1920" height="1170" />
+        <dc:Bounds x="120" y="160" width="1920" height="1130" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_1rsnyz4_di" bpmnElement="Lane_1rsnyz4" isHorizontal="true">
@@ -442,7 +451,7 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Lane_0b5hndt_di" bpmnElement="Lane_0b5hndt" isHorizontal="true">
-        <dc:Bounds x="150" y="910" width="1890" height="420" />
+        <dc:Bounds x="150" y="910" width="1890" height="380" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="DataObjectReference_0r47q29_di" bpmnElement="DataObjectReference_0r47q29">
@@ -455,7 +464,7 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
         <dc:Bounds x="222" y="1102" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_19sy1vm_di" bpmnElement="Activity_19sy1vm" isExpanded="true">
-        <dc:Bounds x="380" y="980" width="1260" height="300" />
+        <dc:Bounds x="380" y="980" width="1260" height="280" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0yfdlwc_di" bpmnElement="Event_0yfdlwc">
         <dc:Bounds x="410" y="1062" width="36" height="36" />
@@ -551,66 +560,76 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
         <di:waypoint x="765" y="1080" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Activity_1p4nzr5_di" bpmnElement="Activity_1qc7vcw" isExpanded="true">
-        <dc:Bounds x="590" y="590" width="510" height="280" />
+        <dc:Bounds x="540" y="590" width="560" height="300" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_1ok26vv_di" bpmnElement="Gateway_1ok26vv" isMarkerVisible="true">
-        <dc:Bounds x="715" y="715" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="770" y="726" width="61" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_16reuzx_di" bpmnElement="Event_16reuzx">
-        <dc:Bounds x="642" y="722" width="36" height="36" />
+        <dc:Bounds x="572" y="722" width="36" height="36" />
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_1syd4hz_di" bpmnElement="Activity_021tsme">
-        <dc:Bounds x="790" y="770" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_1xnjk55_di" bpmnElement="Gateway_1xnjk55" isMarkerVisible="true">
-        <dc:Bounds x="915" y="715" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Event_083hdp2_di" bpmnElement="Event_083hdp2">
-        <dc:Bounds x="1012" y="722" width="36" height="36" />
+      <bpmndi:BPMNShape id="Gateway_1ok26vv_di" bpmnElement="Gateway_1ok26vv" isMarkerVisible="true">
+        <dc:Bounds x="645" y="715" width="50" height="50" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="993" y="765" width="74" height="27" />
+          <dc:Bounds x="700" y="726" width="62" height="27" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_1dv9r80_di" bpmnElement="Activity_1resvd0">
-        <dc:Bounds x="790" y="630" width="100" height="80" />
+        <dc:Bounds x="720" y="630" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1xnjk55_di" bpmnElement="Gateway_1xnjk55" isMarkerVisible="true">
+        <dc:Bounds x="925" y="715" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_083hdp2_di" bpmnElement="Event_083hdp2">
+        <dc:Bounds x="1032" y="722" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1013" y="765" width="74" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1swg4kb_di" bpmnElement="Activity_1pqqwao">
+        <dc:Bounds x="830" y="770" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1syd4hz_di" bpmnElement="Activity_021tsme">
+        <dc:Bounds x="720" y="770" width="100" height="80" />
+        <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_15h4xlg_di" bpmnElement="Flow_15h4xlg">
-        <di:waypoint x="678" y="740" />
-        <di:waypoint x="715" y="740" />
+        <di:waypoint x="608" y="740" />
+        <di:waypoint x="645" y="740" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1oq9xnd_di" bpmnElement="Flow_1oq9xnd">
-        <di:waypoint x="740" y="715" />
-        <di:waypoint x="740" y="670" />
-        <di:waypoint x="790" y="670" />
+        <di:waypoint x="670" y="715" />
+        <di:waypoint x="670" y="670" />
+        <di:waypoint x="720" y="670" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="749" y="691" width="12" height="14" />
+          <dc:Bounds x="679" y="691" width="12" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0dadxln_di" bpmnElement="Flow_0dadxln">
-        <di:waypoint x="740" y="765" />
-        <di:waypoint x="740" y="810" />
-        <di:waypoint x="790" y="810" />
+        <di:waypoint x="670" y="765" />
+        <di:waypoint x="670" y="810" />
+        <di:waypoint x="720" y="810" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="744" y="784" width="23" height="14" />
+          <dc:Bounds x="674" y="784" width="23" height="14" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_1qunspf_di" bpmnElement="Flow_1qunspf">
-        <di:waypoint x="890" y="810" />
-        <di:waypoint x="940" y="810" />
-        <di:waypoint x="940" y="765" />
+        <di:waypoint x="770" y="770" />
+        <di:waypoint x="770" y="750" />
+        <di:waypoint x="880" y="750" />
+        <di:waypoint x="880" y="770" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_07629x1_di" bpmnElement="Flow_07629x1">
-        <di:waypoint x="890" y="670" />
-        <di:waypoint x="940" y="670" />
-        <di:waypoint x="940" y="715" />
+        <di:waypoint x="820" y="670" />
+        <di:waypoint x="950" y="670" />
+        <di:waypoint x="950" y="715" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0yeigjn_di" bpmnElement="Flow_0yeigjn">
-        <di:waypoint x="965" y="740" />
-        <di:waypoint x="1012" y="740" />
+        <di:waypoint x="975" y="740" />
+        <di:waypoint x="1032" y="740" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0no8kjk_di" bpmnElement="Flow_0no8kjk">
+        <di:waypoint x="930" y="810" />
+        <di:waypoint x="950" y="810" />
+        <di:waypoint x="950" y="765" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Activity_002e27m_di" bpmnElement="Activity_002e27m" isExpanded="true">
         <dc:Bounds x="1130" y="590" width="710" height="280" />
@@ -842,7 +861,7 @@ JSON.stringify({"fahrzeugpapiere": fahrzeugpapiere, "evb_nummer": evb_nummer})</
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0y8dvkt_di" bpmnElement="Flow_0y8dvkt">
         <di:waypoint x="845" y="980" />
-        <di:waypoint x="845" y="870" />
+        <di:waypoint x="845" y="890" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0g9qa4b_di" bpmnElement="Flow_0g9qa4b">
         <di:waypoint x="1100" y="730" />

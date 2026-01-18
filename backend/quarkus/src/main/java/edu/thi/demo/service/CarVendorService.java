@@ -1,5 +1,8 @@
 package edu.thi.demo.service;
 
+// Geschrieben von nit2585 (Niklas Thurner)
+
+
 import java.util.List;
 
 import edu.thi.demo.model.CarVendor;
