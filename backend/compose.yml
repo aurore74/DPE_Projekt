@@ -9,14 +9,6 @@ services:
       - "61616:61616"
       - "8161:8161"
 
-  cibseven:
-    image: cibseven/cibseven:latest
-    container_name: cibseven
-    depends_on:
-      - broker
-    ports:
-      - "8080:8080"
-
   camel:
     build:
       context: .
