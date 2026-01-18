@@ -1,6 +1,7 @@
 include:
   - "./fahrzeug_bereitstellen_backend/compose.yaml"
   - "./backend/compose.yaml"
+  - "probefahrt-service/docker-compose.yml"
 
 services:
   activemq:

@@ -20,34 +20,34 @@ services:
       timeout: 3s
       retries: 30
 
-  # =========================
-  # ActiveMQ Classic (Messaging/JMS)
-  # =========================
-  activemq:
-    image: apache/activemq-classic:latest
-    container_name: probefahrt-activemq
-    ports:
-      - "61616:61616"  # OpenWire (JMS)
-      - "8161:8161"    # Web Console
-    healthcheck:
-      test: ["CMD", "sh", "-c", "nc -z localhost 61616"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
+#  # =========================
+#  # ActiveMQ Classic (Messaging/JMS)
+#  # =========================
+#  activemq:
+#    image: apache/activemq-classic:latest
+#    container_name: probefahrt-activemq
+#    ports:
+#      - "61616:61616"  # OpenWire (JMS)
+#      - "8161:8161"    # Web Console
+#    healthcheck:
+#      test: ["CMD", "sh", "-c", "nc -z localhost 61616"]
+#      interval: 5s
+#      timeout: 3s
+#      retries: 30
 
-  # =========================
-  # CIB seven (Process Engine)
-  # =========================
-  cibseven:
-    image: cibseven/cibseven:run-1.0
-    container_name: probefahrt-cibseven
-    ports:
-      - "8080:8080"  # Cockpit/REST
-    healthcheck:
-      test: ["CMD", "sh", "-c", "nc -z localhost 8080"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
+#  # =========================
+#  # CIB seven (Process Engine)
+#  # =========================
+#  cibseven:
+#    image: cibseven/cibseven:run-1.0
+#    container_name: probefahrt-cibseven
+#    ports:
+#      - "8080:8080"  # Cockpit/REST
+#    healthcheck:
+#      test: ["CMD", "sh", "-c", "nc -z localhost 8080"]
+#      interval: 5s
+#      timeout: 3s
+#      retries: 30
 
   # =========================
   # Microservice (Quarkus + Camel)

@@ -13,8 +13,8 @@ services:
       MYSQL_USER: admin
       MYSQL_PASSWORD: admin
       MYSQL_ROOT_PASSWORD: admin
-    ports:
-      - "3307:3306"
+    expose:
+      - "3306"
     volumes:
       - db_data:/var/lib/mysql
 
@@ -26,7 +26,7 @@ services:
       - db
     container_name: quarkus
     ports:
-      - "8088:8088"
+      - "8097:8088"
       - "5005:5005"
     environment:
       JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
