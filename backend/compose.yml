@@ -1,14 +1,4 @@
 services:
-  broker:
-    image: apache/activemq-classic:latest
-    container_name: broker
-    environment:
-      ACTIVEMQ_ADMIN_LOGIN: admin
-      ACTIVEMQ_ADMIN_PASSWORD: admin
-    ports:
-      - "61616:61616"
-      - "8161:8161"
-
   camel:
     build:
       context: .
