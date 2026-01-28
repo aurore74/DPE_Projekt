@@ -160,7 +160,10 @@
       <groupId>org.apache.camel.quarkus</groupId>
       <artifactId>camel-quarkus-jackson</artifactId>
     </dependency>
-
+<dependency>
+  <groupId>io.quarkus</groupId>
+  <artifactId>quarkus-scheduler</artifactId>
+</dependency>
     <!-- ================================================= -->
     <!-- TESTS -->
     <!-- ================================================= -->

@@ -3,6 +3,7 @@ C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\prob
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\camel\TerminanfrageRoute.java
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\worker\AlternativeFahrzeugePruefenWorker.java
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\worker\TerminAbsageSendenWorker.java
+C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\auto\ProbefahrtAutoRunner.java
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\Routes.java
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\camel\TerminbestaetigungRoute.java
 C:\Users\ursul\DPE-Projekt\DPE-Projekt\probefahrt-service\src\main\java\com\probefahrt\worker\AbsageSendenWorker.java
